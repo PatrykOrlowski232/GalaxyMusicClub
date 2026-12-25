@@ -5,6 +5,11 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useMockAuth";
 import { formatPln, LOUNGE_DEPOSIT_RATE } from "@/lib/lounges";
 import { formatEventDateTimePl } from "@/lib/datetime";
+import {
+  LoungeFloorPlan,
+  loungeFloor,
+  loungeMapCode,
+} from "@/components/LoungeFloorPlan";
 
 type Lounge = {
   id: number;
@@ -274,52 +279,76 @@ export function LoungeBookingForm({
           ) : lounges.length === 0 ? (
             <p className="text-sm text-galaxy-muted">Brak lóż w bazie.</p>
           ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              {lounges.map((lounge) => {
-                const isSelected = loungeId === lounge.id;
-                const disabled = !lounge.available;
-                return (
-                  <button
-                    key={lounge.id}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => setLoungeId(lounge.id)}
-                    className={`border px-5 py-5 text-left transition ${
-                      disabled
-                        ? "cursor-not-allowed border-white/5 opacity-40"
-                        : isSelected
-                          ? "border-galaxy-magenta galaxy-glow"
-                          : "border-white/10 hover:border-white/30"
-                    }`}
-                  >
-                    <p className="font-[family-name:var(--font-display)] tracking-wide text-white">
-                      {lounge.name}
-                    </p>
-                    <p className="mt-1 text-xs text-galaxy-muted">{lounge.levelName}</p>
-                    <p className="mt-3 text-sm text-white">{formatPln(lounge.price)}</p>
-                    <p className="mt-1 text-xs text-galaxy-muted">
-                      Zaliczka {Math.round(LOUNGE_DEPOSIT_RATE * 100)}%:{" "}
-                      {formatPln(lounge.depositAmount)}
-                    </p>
-                    <p
-                      className={`mt-3 text-xs tracking-wider uppercase ${
-                        lounge.available ? "text-galaxy-pink" : "text-galaxy-muted"
-                      }`}
-                    >
-                      {lounge.available ? "Wolna" : "Zajęta"}
-                    </p>
-                  </button>
-                );
-              })}
+            <div className="space-y-4">
+              <LoungeFloorPlan
+                lounges={lounges}
+                selectedId={loungeId}
+                onSelect={setLoungeId}
+              />
+              {lounges.some(
+                (lounge) => !loungeMapCode(lounge.name) || !loungeFloor(lounge.levelName),
+              ) ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {lounges
+                    .filter(
+                      (lounge) =>
+                        !loungeMapCode(lounge.name) || !loungeFloor(lounge.levelName),
+                    )
+                    .map((lounge) => {
+                      const isSelected = loungeId === lounge.id;
+                      const disabled = !lounge.available;
+                      return (
+                        <button
+                          key={lounge.id}
+                          type="button"
+                          disabled={disabled}
+                          onClick={() => setLoungeId(lounge.id)}
+                          className={`border px-5 py-5 text-left transition ${
+                            disabled
+                              ? "cursor-not-allowed border-white/5 opacity-40"
+                              : isSelected
+                                ? "border-galaxy-magenta galaxy-glow"
+                                : "border-white/10 hover:border-white/30"
+                          }`}
+                        >
+                          <p className="font-[family-name:var(--font-display)] tracking-wide text-white">
+                            {lounge.name}
+                          </p>
+                          <p className="mt-1 text-xs text-galaxy-muted">{lounge.levelName}</p>
+                          <p className="mt-3 text-sm text-white">{formatPln(lounge.price)}</p>
+                          <p
+                            className={`mt-3 text-xs tracking-wider uppercase ${
+                              lounge.available ? "text-galaxy-pink" : "text-galaxy-muted"
+                            }`}
+                          >
+                            {lounge.available ? "Wolna" : "Zajęta"}
+                          </p>
+                        </button>
+                      );
+                    })}
+                </div>
+              ) : null}
             </div>
           )}
 
           {selected ? (
             <p className="text-sm text-galaxy-muted">
-              Do zapłaty teraz:{" "}
+              {loungeMapCode(selected.name) === "VIP"
+                ? "Wybrana strefa VIP:"
+                : loungeMapCode(selected.name)?.startsWith("S")
+                  ? "Wybrany stolik:"
+                  : "Wybrana loża:"}{" "}
+              <span className="text-white">
+                {selected.name} · {selected.levelName}
+              </span>
+              {" · "}
+              {formatPln(selected.price)}. Do zapłaty teraz:{" "}
               <span className="text-white">{formatPln(selected.depositAmount)}</span>
-              . Cała kwota loży ({formatPln(selected.price)}) = saldo na barze +
-              darmowe wejście.
+              . Cała kwota = saldo na barze + darmowe wejście.
+            </p>
+          ) : lounges.length > 0 && !loadingLounges ? (
+            <p className="text-sm text-galaxy-muted">
+              Wybierz wolną lożę, stolik albo VIP na planie.
             </p>
           ) : null}
 

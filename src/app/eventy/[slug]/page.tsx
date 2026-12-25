@@ -73,17 +73,17 @@ export default async function EventDetailPage({ params }: Props) {
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Strona główna", path: "/" },
-          { name: "Eventy", path: "/eventy" },
+          { name: "Aktualności", path: "/aktualnosci" },
           { name: event.title, path: `/eventy/${event.slug}` },
         ])}
       />
 
-      <article className="mx-auto max-w-3xl">
+      <article className="mx-auto max-w-4xl">
         <Link
-          href="/eventy"
+          href="/aktualnosci"
           className="text-sm tracking-wider text-galaxy-muted transition hover:text-white"
         >
-          ← Wszystkie eventy
+          ← Aktualności
         </Link>
 
         <p className="mt-10 text-xs tracking-[0.3em] text-galaxy-pink uppercase">

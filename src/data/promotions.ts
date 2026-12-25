@@ -4,16 +4,44 @@ export type Promotion = {
   description: string;
   validUntil: string;
   badge: string;
+  linkHref?: string;
+  linkLabel?: string;
 };
 
 export const promotions: Promotion[] = [
   {
     id: "early-bird",
-    title: "Early Bird",
+    title: "Early Bird For Ladies",
     description:
-      "Wejście w obniżonej cenie do godziny 23:00 na wybrane eventy. Obowiązuje przy zakupie online lub na drzwi do wyczerpania puli.",
+      "Kobiety do godziny 23:00 wchodzą z dodatkową zniżką. Obowiązuje na wybrane eventy — szczegóły na drzwiach i przy zakupie biletu.",
     validUntil: "2026-12-31",
-    badge: "Stała oferta",
+    badge: "Do 23:00",
+  },
+  {
+    id: "erasmus-friendly",
+    title: "Erasmus Friendly",
+    description:
+      "Członkowie wymiany studenckiej Erasmus mają przygotowany szereg promocji. W razie pytań napisz na Instagram.",
+    validUntil: "2026-12-31",
+    badge: "Studenci",
+    linkHref: "https://www.instagram.com/galaxymusicclub/",
+    linkLabel: "@galaxymusicclub",
+  },
+  {
+    id: "online-ticket",
+    title: "Bilet online",
+    description:
+      "Przy zakupie biletu online — dodatkowo darmowy shot na starcie oraz gwarancja ceny całą noc. Oferta do końca października.",
+    validUntil: "2026-10-31",
+    badge: "Online",
+  },
+  {
+    id: "newsletter",
+    title: "Newsletter",
+    description:
+      "Członkowie newslettera mają dodatkowe 10% zniżki na bar. Zapisz się w koncie lub na stronie — zniżka po okazaniu statusu w klubie.",
+    validUntil: "2026-12-31",
+    badge: "−10% bar",
   },
   {
     id: "birthday",

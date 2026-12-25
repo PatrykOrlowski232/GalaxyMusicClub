@@ -73,10 +73,10 @@ export default function CheckoutSuccessClient() {
             {isLounge ? "Moje rezerwacje" : "Moje bilety"}
           </Link>
           <Link
-            href="/eventy"
+            href="/aktualnosci"
             className="border border-white/20 px-6 py-3 text-sm tracking-wider text-white"
           >
-            Eventy
+            Aktualności
           </Link>
         </div>
       </div>

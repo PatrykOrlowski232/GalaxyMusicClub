@@ -6,12 +6,7 @@ import {
   type RulesDoc,
   type RulesLang,
 } from "@/data/rules";
-
-const langs: { id: RulesLang; label: string }[] = [
-  { id: "pl", label: "PL" },
-  { id: "en", label: "EN" },
-  { id: "es", label: "ES" },
-];
+import { useLocale } from "@/hooks/useLocale";
 
 const docsByLang: Record<RulesLang, { id: RulesDoc; label: string }[]> = {
   pl: [
@@ -29,38 +24,19 @@ const docsByLang: Record<RulesLang, { id: RulesDoc; label: string }[]> = {
 };
 
 export function RulesViewer() {
-  const [lang, setLang] = useState<RulesLang>("pl");
+  const { locale } = useLocale();
   const [doc, setDoc] = useState<RulesDoc>("club");
-  const content = useMemo(() => rulesDocsByLang[lang][doc], [lang, doc]);
-  const docs = docsByLang[lang];
+  const content = useMemo(
+    () => rulesDocsByLang[locale][doc],
+    [locale, doc],
+  );
+  const docs = docsByLang[locale];
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="text-xs tracking-[0.3em] text-galaxy-pink uppercase">
-          {content.eyebrow}
-        </p>
-        <div
-          className="flex gap-1 border border-white/15 p-1"
-          role="group"
-          aria-label="Language"
-        >
-          {langs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setLang(item.id)}
-              className={`min-w-12 px-3 py-1.5 text-xs tracking-wider transition ${
-                lang === item.id
-                  ? "bg-white text-black"
-                  : "text-galaxy-muted hover:text-white"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <p className="text-xs tracking-[0.3em] text-galaxy-pink uppercase">
+        {content.eyebrow}
+      </p>
 
       <div
         className="mt-4 flex w-fit max-w-full flex-wrap gap-1 border border-white/15 p-1"
@@ -92,7 +68,7 @@ export function RulesViewer() {
 
       <div className="mt-12 space-y-10">
         {content.sections.map((section, index) => (
-          <section key={`${lang}-${doc}-${section.title}`}>
+          <section key={`${locale}-${doc}-${section.title}`}>
             <h2 className="font-[family-name:var(--font-display)] text-xl tracking-wide">
               <span className="text-galaxy-pink">
                 {String(index + 1).padStart(2, "0")}

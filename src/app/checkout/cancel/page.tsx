@@ -46,7 +46,7 @@ function CancelInner() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link
-            href="/eventy"
+            href="/aktualnosci"
             className="galaxy-glow bg-white px-6 py-3 text-sm font-semibold tracking-wider text-black"
           >
             Wróć do eventów

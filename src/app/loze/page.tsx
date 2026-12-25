@@ -23,7 +23,7 @@ export default function LoungesPage() {
           wykorzystania <span className="text-white">na barze</span>.
         </p>
 
-        <div className="mt-12 max-w-2xl">
+        <div className="mt-12">
           <LoungeBookingForm />
         </div>
       </div>

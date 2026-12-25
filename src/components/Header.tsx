@@ -3,35 +3,37 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { useMockAuth } from "@/hooks/useMockAuth";
-import { INSTAGRAM_URL } from "@/data/social";
+import { useLocale } from "@/hooks/useLocale";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { navHrefs, type NavKey } from "@/data/ui-strings";
 
-const baseLinks = [
-  { href: "/konto", label: "Konto" },
-  { href: "/eventy", label: "Eventy" },
-  { href: "/aktualnosci", label: "Aktualności" },
-  { href: "/promocje", label: "Promocje" },
-  { href: "/wynajem", label: "Sala imprezowa" },
-  { href: "/promotorzy", label: "Promotorzy" },
-  { href: "/regulamin", label: "Regulamin" },
-];
+const navOrder: NavKey[] = ["news", "venue", "bar", "rules"];
 
 export function Header() {
   const pathname = usePathname();
-  const { user } = useMockAuth();
+  const { t } = useLocale();
   const [open, setOpen] = useState(false);
-  const links = baseLinks.filter((link) => !(user && link.href === "/konto"));
+  const links = navOrder.map((key) => ({
+    href: navHrefs[key],
+    label: t.nav[key],
+  }));
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/5 bg-black/70 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="font-[family-name:var(--font-display)] text-sm tracking-[0.35em] text-white">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+        <Link
+          href="/"
+          className="font-[family-name:var(--font-display)] text-sm tracking-[0.35em] text-white"
+        >
           GALAXY
         </Link>
 
-        <nav className="hidden items-center gap-5 xl:gap-7 lg:flex">
+        <nav className="hidden items-center gap-4 xl:gap-6 lg:flex">
           {links.map((link) => {
-            const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+            const active =
+              pathname === link.href ||
+              pathname.startsWith(`${link.href}/`) ||
+              (link.href === "/aktualnosci" && pathname.startsWith("/eventy/"));
             return (
               <Link
                 key={link.href}
@@ -44,51 +46,26 @@ export function Header() {
               </Link>
             );
           })}
-          {user ? (
-            <Link
-              href="/konto"
-              className={`max-w-[10rem] truncate text-xs tracking-wider transition hover:text-white ${
-                pathname.startsWith("/konto") ? "text-white" : "text-galaxy-pink"
-              }`}
-              title="Twoje konto"
-            >
-              {user.email}
-            </Link>
-          ) : null}
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm tracking-wide text-galaxy-muted transition hover:text-galaxy-pink"
-            aria-label="Instagram Galaxy Music Club"
-          >
-            IG
-          </a>
+          <LanguageSwitcher compact />
         </nav>
 
-        <button
-          type="button"
-          className="lg:hidden text-sm tracking-wider text-galaxy-muted"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-label="Menu"
-        >
-          {open ? "Zamknij" : "Menu"}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <LanguageSwitcher compact />
+          <button
+            type="button"
+            className="text-sm tracking-wider text-galaxy-muted"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-label={t.menu}
+          >
+            {open ? t.close : t.menu}
+          </button>
+        </div>
       </div>
 
       {open ? (
         <div className="border-t border-white/5 bg-black/95 px-4 py-4 lg:hidden">
           <nav className="flex flex-col gap-3">
-            {user ? (
-              <Link
-                href="/konto"
-                onClick={() => setOpen(false)}
-                className="truncate text-sm tracking-wide text-galaxy-pink hover:text-white"
-              >
-                {user.email}
-              </Link>
-            ) : null}
             {links.map((link) => (
               <Link
                 key={link.href}
@@ -99,15 +76,6 @@ export function Header() {
                 {link.label}
               </Link>
             ))}
-            <a
-              href={INSTAGRAM_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
-              className="text-sm tracking-wide text-galaxy-pink hover:text-white"
-            >
-              Instagram
-            </a>
           </nav>
         </div>
       ) : null}

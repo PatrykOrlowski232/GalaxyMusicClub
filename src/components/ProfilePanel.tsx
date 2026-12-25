@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { TicketActions } from "@/components/TicketActions";
 import { useAuth } from "@/hooks/useMockAuth";
 import { formatEventDateTimePl } from "@/lib/datetime";
 
@@ -177,8 +178,8 @@ export function ProfilePanel() {
               Aktywne bilety
             </h2>
           </div>
-          <Link href="/eventy" className="text-xs tracking-wider text-galaxy-muted hover:text-white">
-            Eventy →
+          <Link href="/aktualnosci" className="text-xs tracking-wider text-galaxy-muted hover:text-white">
+            Aktualności →
           </Link>
         </div>
 
@@ -193,7 +194,10 @@ export function ProfilePanel() {
         ) : (
           <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
             {activeTickets.map((ticket) => (
-              <li key={ticket.id} className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between">
+              <li
+                key={ticket.id}
+                className="flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between"
+              >
                 <div>
                   <p className="font-[family-name:var(--font-display)] tracking-wide text-white">
                     {ticket.eventTitle}
@@ -202,9 +206,15 @@ export function ProfilePanel() {
                     {ticket.ticketType} · {ticket.number}
                   </p>
                 </div>
-                <div className="text-sm text-galaxy-muted sm:text-right">
-                  <p>{formatWhen(ticket.eventStartsAt)}</p>
-                  <p className="text-galaxy-pink">{ticket.price} zł</p>
+                <div className="flex flex-col items-stretch gap-1 sm:items-end">
+                  <div className="text-sm text-galaxy-muted sm:text-right">
+                    <p>{formatWhen(ticket.eventStartsAt)}</p>
+                    <p className="text-galaxy-pink">{ticket.price} zł</p>
+                  </div>
+                  <TicketActions
+                    ticketId={ticket.id}
+                    ticketNumber={ticket.number}
+                  />
                 </div>
               </li>
             ))}
@@ -220,7 +230,7 @@ export function ProfilePanel() {
               Twoje rezerwacje
             </h2>
           </div>
-          <Link href="/eventy" className="text-xs tracking-wider text-galaxy-muted hover:text-white">
+          <Link href="/aktualnosci" className="text-xs tracking-wider text-galaxy-muted hover:text-white">
             Zarezerwuj →
           </Link>
         </div>

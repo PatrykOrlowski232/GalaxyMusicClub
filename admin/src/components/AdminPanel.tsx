@@ -9,6 +9,7 @@ type Tab =
   | "events"
   | "lounges"
   | "reservations"
+  | "orders"
   | "tickets"
   | "ticketLevels"
   | "artists"
@@ -16,6 +17,28 @@ type Tab =
   | "reports"
   | "news"
   | "traffic";
+
+const paymentStatusLabel: Record<string, string> = {
+  Pending: "Oczekuje",
+  Paid: "Opłacone",
+  Failed: "Nieudana",
+  Refunded: "Zwrócone",
+};
+
+const paymentStatusClass: Record<string, string> = {
+  Pending: "border-amber-400/40 text-amber-200",
+  Paid: "border-emerald-400/40 text-emerald-200",
+  Failed: "border-rose-400/40 text-rose-200",
+  Refunded: "border-sky-400/40 text-sky-200",
+};
+
+const orderStatusLabel: Record<string, string> = {
+  Created: "Utworzone",
+  AwaitingPayment: "Czeka na płatność",
+  Paid: "Opłacone",
+  Cancelled: "Anulowane",
+  Refunded: "Zwrócone",
+};
 
 async function api(path: string, init?: RequestInit) {
   const res = await fetch(path, {
@@ -176,6 +199,7 @@ export function AdminPanel() {
   const [parties, setParties] = useState<any[]>([]);
   const [lounges, setLounges] = useState<any[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
+  const [orders, setOrders] = useState<any[]>([]);
   const [tickets, setTickets] = useState<any[]>([]);
   const [ticketLevels, setTicketLevels] = useState<any[]>([]);
   const [artists, setArtists] = useState<any[]>([]);
@@ -303,6 +327,9 @@ export function AdminPanel() {
       if (tab === "reservations") {
         setReservations((await api("/api/admin/reservations")).reservations);
       }
+      if (tab === "orders") {
+        setOrders((await api("/api/admin/orders")).orders);
+      }
       if (tab === "tickets") {
         setTickets((await api("/api/admin/tickets")).tickets);
       }
@@ -347,6 +374,7 @@ export function AdminPanel() {
     { id: "events", label: "Eventy" },
     { id: "lounges", label: "Loże" },
     { id: "reservations", label: "Rezerwacje" },
+    { id: "orders", label: "Zamówienia" },
     { id: "tickets", label: "Bilety" },
     { id: "ticketLevels", label: "Oferty" },
     { id: "artists", label: "Artyści" },
@@ -1244,8 +1272,142 @@ export function AdminPanel() {
         </ul>
       ) : null}
 
+      {tab === "orders" ? (
+        <div className="mt-8">
+          {orders.length === 0 ? (
+            <p className="border-y border-white/10 py-8 text-sm text-galaxy-muted">
+              Brak zamówień.
+            </p>
+          ) : (
+            <ul className="divide-y divide-white/10 border-y border-white/10">
+              {orders.map((o) => {
+                const payKey = o.paymentStatus as string | null;
+                const payLabel = payKey
+                  ? (paymentStatusLabel[payKey] ?? payKey)
+                  : "Brak płatności";
+                const payClass = payKey
+                  ? (paymentStatusClass[payKey] ?? "border-white/20 text-galaxy-muted")
+                  : "border-white/20 text-galaxy-muted";
+                return (
+                  <li
+                    key={`${o.id}-${o.paymentId ?? "none"}`}
+                    className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0 text-sm">
+                      <p className="text-white">
+                        #{o.id} · {Number(o.value).toLocaleString("pl-PL")} zł
+                        {o.eventTitle
+                          ? ` · ${o.eventTitle}`
+                          : o.eventId
+                            ? ` · event #${o.eventId}`
+                            : ""}
+                      </p>
+                      <p className="text-galaxy-muted">
+                        {o.userEmail}
+                        {" · "}
+                        zamówienie: {orderStatusLabel[o.orderStatus] ?? o.orderStatus}
+                        {o.paymentProvider ? ` · ${o.paymentProvider}` : ""}
+                        {o.paidAt
+                          ? ` · opłacono ${new Date(o.paidAt).toLocaleString("pl-PL")}`
+                          : ""}
+                      </p>
+                      {o.createdAt ? (
+                        <p className="mt-1 text-xs text-galaxy-muted">
+                          {new Date(o.createdAt).toLocaleString("pl-PL")}
+                        </p>
+                      ) : null}
+                    </div>
+                    <span
+                      className={`shrink-0 border px-3 py-1 text-xs tracking-wider uppercase ${payClass}`}
+                    >
+                      {payLabel}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      ) : null}
+
       {tab === "tickets" ? (
         <div className="mt-8 space-y-8">
+          <form
+            className="grid gap-3 border border-galaxy-magenta/30 bg-galaxy-magenta/5 p-4 sm:grid-cols-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void (async () => {
+                try {
+                  const data = await api("/api/admin/tickets/gift-group", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      eventId: Number(ticketForm.eventId),
+                      ticketLevelId: Number(ticketForm.ticketLevelId),
+                      ownerId: ticketForm.ownerId
+                        ? Number(ticketForm.ownerId)
+                        : undefined,
+                      randomOwner: !ticketForm.ownerId,
+                      quantity: 6,
+                    }),
+                  });
+                  setError(null);
+                  alert(
+                    `Nadano 6 darmowych biletów dla ${data.ownerEmail} (user #${data.ownerId}).\nNumery:\n${(data.tickets as Array<{ number: string }>).map((t) => t.number).join("\n")}`,
+                  );
+                  await refresh();
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Błąd");
+                }
+              })();
+            }}
+          >
+            <p className="sm:col-span-2 text-sm text-white">
+              Losowy / gratis bilet na 6 osób
+            </p>
+            <p className="sm:col-span-2 text-xs text-galaxy-muted">
+              Tworzy 6 biletów po 0 zł. Podaj Event ID, Ticket level ID oraz Owner
+              user ID — albo zostaw Owner puste, żeby wylosować użytkownika.
+            </p>
+            <Field label="Event ID">
+              <input
+                required
+                className={inputClass}
+                value={ticketForm.eventId}
+                onChange={(e) =>
+                  setTicketForm({ ...ticketForm, eventId: e.target.value })
+                }
+              />
+            </Field>
+            <Field label="Ticket level ID">
+              <input
+                required
+                className={inputClass}
+                value={ticketForm.ticketLevelId}
+                onChange={(e) =>
+                  setTicketForm({ ...ticketForm, ticketLevelId: e.target.value })
+                }
+              />
+            </Field>
+            <Field label="Owner user ID (opcjonalnie)">
+              <input
+                className={inputClass}
+                value={ticketForm.ownerId}
+                onChange={(e) =>
+                  setTicketForm({ ...ticketForm, ownerId: e.target.value })
+                }
+                placeholder="puste = losowy user"
+              />
+            </Field>
+            <div className="flex items-end">
+              <button
+                type="submit"
+                className="galaxy-glow bg-white px-4 py-2 text-sm text-black"
+              >
+                Nadaj 6× gratis
+              </button>
+            </div>
+          </form>
+
           <form
             className="grid gap-3 border border-white/10 p-4 sm:grid-cols-2"
             onSubmit={(e) => {

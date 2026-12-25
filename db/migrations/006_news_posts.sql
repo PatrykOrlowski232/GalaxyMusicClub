@@ -33,18 +33,4 @@ CREATE TABLE IF NOT EXISTS newsletter_sends (
     ON DELETE SET NULL ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO news_posts (title, body, category, is_published, published_at) VALUES
-(
-  'Nadchodzące noce w Galaxy',
-  'Sprawdź kalendarz eventów — bilety online i rezerwacje lóż już dostępne na stronie. Śledź lineup i kup wcześniej.',
-  'event',
-  TRUE,
-  NOW()
-),
-(
-  'Nowe promocje klubowe',
-  'Early Bird, urodziny w Galaxy i Student Thursday — szczegóły w zakładce Promocje. Newsletter to najszybszy sposób, by nie przegapić ofert.',
-  'promo',
-  TRUE,
-  NOW()
-);
+-- Seed aktualności usunięty — treści startowe są w kodzie (src/data/launch-news.ts).

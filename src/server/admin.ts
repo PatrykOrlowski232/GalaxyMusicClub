@@ -15,8 +15,12 @@ import {
   levels,
   loungeReservations,
   lounges,
+  orderStatuses,
+  orders,
   parties,
   partyLineup,
+  paymentStatuses,
+  payments,
   reservationStatuses,
   ticketTypes,
   tickets,
@@ -262,6 +266,36 @@ export async function adminListTickets() {
     .from(tickets)
     .innerJoin(users, eq(tickets.ownerId, users.id))
     .orderBy(desc(tickets.createdAt))
+    .limit(200);
+}
+
+export async function adminListOrders() {
+  return db
+    .select({
+      id: orders.id,
+      value: orders.value,
+      createdAt: orders.createdAt,
+      userId: orders.userId,
+      userEmail: users.email,
+      eventId: orders.eventId,
+      eventTitle: events.title,
+      orderStatusId: orders.statusId,
+      orderStatus: orderStatuses.name,
+      paymentId: payments.id,
+      paymentStatusId: payments.statusId,
+      paymentStatus: paymentStatuses.name,
+      paymentProvider: payments.provider,
+      paymentValue: payments.value,
+      paidAt: payments.paidAt,
+      providerPaymentId: payments.providerPaymentId,
+    })
+    .from(orders)
+    .innerJoin(users, eq(orders.userId, users.id))
+    .innerJoin(orderStatuses, eq(orders.statusId, orderStatuses.id))
+    .leftJoin(events, eq(orders.eventId, events.id))
+    .leftJoin(payments, eq(payments.orderId, orders.id))
+    .leftJoin(paymentStatuses, eq(payments.statusId, paymentStatuses.id))
+    .orderBy(desc(orders.createdAt))
     .limit(200);
 }
 

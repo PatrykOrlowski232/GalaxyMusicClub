@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useLocale } from "@/hooks/useLocale";
 
 export function Hero() {
+  const { t } = useLocale();
+
   return (
     <section className="relative flex min-h-dvh items-center justify-center overflow-hidden px-4 pt-16">
       <video
@@ -33,27 +38,27 @@ export function Hero() {
           GALAXY
         </p>
         <p className="animate-fade-up mt-3 text-xs tracking-[0.45em] text-white/80 uppercase sm:text-sm">
-          Music Club — Gdańsk
+          {t.hero.tagline}
         </p>
 
         <h1 className="sr-only">Galaxy Music Club Gdańsk</h1>
 
         <p className="animate-fade-up-delay mt-6 max-w-md text-base text-white/75 sm:text-lg">
-          Nocne brzmienia w kosmicznej scenerii.
+          {t.hero.subtitle}
         </p>
 
         <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap items-center justify-center gap-4">
           <Link
-            href="/eventy"
+            href="/aktualnosci"
             className="galaxy-glow rounded-sm bg-white px-7 py-3 text-sm font-semibold tracking-wider text-black transition hover:bg-galaxy-pink"
           >
-            Kup bilety
+            {t.buyTickets}
           </Link>
           <Link
             href="/konto"
             className="rounded-sm border border-white/35 px-7 py-3 text-sm tracking-wider text-white transition hover:border-galaxy-magenta hover:text-galaxy-pink"
           >
-            Załóż konto
+            {t.home.createAccount}
           </Link>
         </div>
       </div>

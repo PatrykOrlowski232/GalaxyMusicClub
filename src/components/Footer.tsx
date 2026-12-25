@@ -1,17 +1,21 @@
+"use client";
+
 import Link from "next/link";
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/data/social";
+import { useLocale } from "@/hooks/useLocale";
+import { navHrefs, type NavKey } from "@/data/ui-strings";
 
-const footerLinks = [
-  { href: "/konto", label: "Konto" },
-  { href: "/eventy", label: "Eventy" },
-  { href: "/aktualnosci", label: "Aktualności" },
-  { href: "/promocje", label: "Promocje" },
-  { href: "/wynajem", label: "Sala imprezowa" },
-  { href: "/promotorzy", label: "Promotorzy" },
-  { href: "/regulamin", label: "Regulamin" },
-] as const;
+const footerOrder: NavKey[] = [
+  "account",
+  "news",
+  "venue",
+  "promoters",
+  "rules",
+];
 
 export function Footer() {
+  const { t } = useLocale();
+
   return (
     <footer className="mt-auto border-t border-white/5 bg-galaxy-void">
       <div className="mx-auto flex max-w-6xl items-center gap-4 overflow-x-auto px-4 py-5 sm:px-6">
@@ -33,9 +37,13 @@ export function Footer() {
         </div>
 
         <nav className="ml-auto flex shrink-0 items-center gap-x-3 whitespace-nowrap text-[10px] tracking-wide text-galaxy-muted sm:gap-x-3.5 sm:text-[11px]">
-          {footerLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="hover:text-white">
-              {link.label}
+          {footerOrder.map((key) => (
+            <Link
+              key={key}
+              href={navHrefs[key]}
+              className="hover:text-white"
+            >
+              {t.nav[key]}
             </Link>
           ))}
         </nav>
