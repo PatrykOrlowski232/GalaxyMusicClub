@@ -245,7 +245,7 @@ function FloorOne({
   );
 }
 
-export function ClubFloorMap() {
+export function ClubFloorMap({ compact = false }: { compact?: boolean }) {
   const { t } = useLocale();
   const [floor, setFloor] = useState<FloorId>(1);
   const [selected, setSelected] = useState<{ id: string; label: string } | null>(null);
@@ -256,11 +256,13 @@ export function ClubFloorMap() {
   }
 
   return (
-    <section className="mt-10">
-      <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-wide">
-        {t.venue.mapTitle}
-      </h2>
-      <div className="mt-4 flex gap-2">
+    <section className={compact ? "" : "mt-10"}>
+      {compact ? null : (
+        <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-wide">
+          {t.venue.mapTitle}
+        </h2>
+      )}
+      <div className={`${compact ? "" : "mt-4"} flex gap-2`}>
         {([1, 2] as const).map((id) => (
           <button
             key={id}

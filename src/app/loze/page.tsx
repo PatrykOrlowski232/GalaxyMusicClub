@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function LoungesPage() {
   return (
-    <div className="galaxy-bg min-h-dvh px-4 pb-24 pt-28 sm:px-6">
+    <div className="galaxy-bg min-h-dvh px-4 pb-24 pt-8 sm:px-6">
       <div className="mx-auto max-w-4xl">
         <p className="text-xs tracking-[0.3em] text-galaxy-pink uppercase">VIP</p>
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-4xl tracking-wide">

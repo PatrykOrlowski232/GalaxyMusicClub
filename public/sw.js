@@ -1,4 +1,4 @@
-const CACHE = "galaxy-pwa-v22";
+const CACHE = "galaxy-pwa-v23";
 const PRECACHE = [
   "/app",
   "/app/lobby",
@@ -30,7 +30,7 @@ function shouldBypass(url) {
   return (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/checkout") ||
-    url.pathname.startsWith("/_next/webpack") ||
+    url.pathname.startsWith("/_next/") ||
     url.searchParams.has("_rsc")
   );
 }

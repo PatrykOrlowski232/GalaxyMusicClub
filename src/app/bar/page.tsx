@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function BarPage() {
   return (
-    <div className="galaxy-bg min-h-dvh pb-24 pt-16">
+    <div className="galaxy-bg min-h-dvh pb-24">
       <BarPageContent />
     </div>
   );

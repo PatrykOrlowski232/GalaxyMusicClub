@@ -19,7 +19,7 @@ export default async function LobbyDetailPage({ params }: Props) {
   const { id } = await params;
   const lobbyId = Number(id);
   return (
-    <div className="min-h-dvh bg-black pt-16">
+    <div className="min-h-dvh bg-black">
       <Suspense fallback={<p className="px-4 py-10 text-sm text-white/60">Ładowanie…</p>}>
         <LobbyDetail lobbyId={Number.isInteger(lobbyId) ? lobbyId : 0} />
       </Suspense>

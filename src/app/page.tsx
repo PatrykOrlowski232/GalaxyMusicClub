@@ -1,10 +1,5 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/Hero";
-import {
-  HomeExploreSection,
-  HomeFeaturedSection,
-  HomeJoinSection,
-} from "@/components/HomeSections";
+import { HomeStart } from "@/components/HomeStart";
 import { getFeaturedEvent } from "@/data/events";
 import {
   allowMockFallback,
@@ -26,12 +21,5 @@ export default async function HomePage() {
     getNearestUpcomingEvent(events) ??
     (allowMockFallback ? getFeaturedEvent() : null);
 
-  return (
-    <>
-      <Hero />
-      <HomeFeaturedSection featured={featured} />
-      <HomeExploreSection />
-      <HomeJoinSection />
-    </>
-  );
+  return <HomeStart featured={featured} />;
 }

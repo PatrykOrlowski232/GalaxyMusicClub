@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function VenueRentalPage() {
   return (
-    <div className="galaxy-bg min-h-dvh pb-24 pt-16">
+    <div className="galaxy-bg min-h-dvh pb-24">
       <VenueHeaderVideo />
       <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <ClubFloorMap />

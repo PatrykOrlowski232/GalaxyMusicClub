@@ -28,7 +28,7 @@ export function PromoterSalesLanding({
   }, [code]);
 
   return (
-    <div className="galaxy-bg min-h-dvh px-4 pb-24 pt-28 sm:px-6">
+    <div className="galaxy-bg min-h-dvh px-4 pb-24 pt-8 sm:px-6">
       <div className="mx-auto w-full max-w-2xl text-center">
         <p className="text-xs tracking-[0.3em] text-galaxy-pink uppercase">
           Sprzedaż z kodem promotora

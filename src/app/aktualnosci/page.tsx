@@ -17,7 +17,7 @@ export default async function NewsPage() {
   const events = await fetchClubEvents();
 
   return (
-    <div className="galaxy-bg min-h-dvh pb-24 pt-16">
+    <div className="galaxy-bg min-h-dvh pb-24">
       <NewsHeaderVideo />
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <EventsBrowse events={events} />

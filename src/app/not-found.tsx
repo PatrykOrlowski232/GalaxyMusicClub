@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="galaxy-bg flex min-h-dvh items-center justify-center px-4 pt-16">
+    <div className="galaxy-bg flex min-h-dvh items-center justify-center px-4 pt-8">
       <div className="text-center">
         <p className="font-[family-name:var(--font-display)] text-5xl tracking-wide text-galaxy-pink">
           404

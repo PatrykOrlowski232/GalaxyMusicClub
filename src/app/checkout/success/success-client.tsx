@@ -65,7 +65,7 @@ export default function CheckoutSuccessClient() {
         : "Chwilę — zapisujemy zamówienie i wystawiamy bilety.";
 
   return (
-    <div className="galaxy-bg flex min-h-dvh items-center justify-center px-4 pt-16">
+    <div className="galaxy-bg flex min-h-dvh items-center justify-center px-4 pt-8">
       <div className="w-full max-w-lg text-center">
         <p className="text-xs tracking-[0.3em] text-galaxy-pink uppercase">Checkout</p>
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl tracking-wide">

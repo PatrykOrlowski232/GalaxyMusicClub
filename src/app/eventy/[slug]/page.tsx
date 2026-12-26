@@ -60,7 +60,7 @@ export default async function EventDetailPage({ params }: Props) {
   if (!event) notFound();
 
   return (
-    <div className="galaxy-bg min-h-dvh px-4 pb-24 pt-28 sm:px-6">
+    <div className="galaxy-bg min-h-dvh px-4 pb-24 pt-8 sm:px-6">
       <JsonLd data={eventJsonLd(event)} />
       <JsonLd
         data={breadcrumbJsonLd([

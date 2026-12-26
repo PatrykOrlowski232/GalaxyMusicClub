@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function LobbyRulesPage() {
   return (
-    <div className="min-h-dvh bg-black px-4 pb-24 pt-28 text-white sm:px-6">
+    <div className="min-h-dvh bg-black px-4 pb-24 pt-8 text-white sm:px-6">
       <article className="mx-auto max-w-3xl space-y-6 text-sm leading-relaxed text-white/85">
         <p className="text-xs tracking-[0.3em] text-lobby-red-soft uppercase">Galaxy Lobby</p>
         <h1 className="font-[family-name:var(--font-display)] text-3xl tracking-wide">

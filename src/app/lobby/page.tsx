@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function LobbyPage() {
   return (
-    <div className="min-h-dvh bg-black pt-16">
+    <div className="min-h-dvh bg-black">
       <LobbyBrowse />
     </div>
   );

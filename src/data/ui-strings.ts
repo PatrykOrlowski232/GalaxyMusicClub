@@ -62,6 +62,25 @@ export const uiStrings: Record<
       joinBody: string;
       createAccount: string;
       promoterProgram: string;
+      profile: string;
+      lobbyTitle: string;
+      lobbyLine1: string;
+      lobbyLine2: string;
+      lobbyCta: string;
+      reservations: string;
+      tables: string;
+      bar: string;
+      menu: string;
+      discover: string;
+      plan: string;
+      promoters: string;
+      students: string;
+      venue: string;
+      app: string;
+      tabStart: string;
+      tabEvents: string;
+      tabLobby: string;
+      tabAccount: string;
     };
     promos: {
       eyebrow: string;
@@ -344,7 +363,7 @@ export const uiStrings: Record<
       undo: "Cofnij wybór",
     },
     home: {
-      nearestEvent: "Najbliższy event",
+      nearestEvent: "Najbliższa impreza",
       soonTitle: "Nowe eventy już wkrótce",
       calendar: "Kalendarz eventów",
       exploreEyebrow: "W Galaxy",
@@ -359,6 +378,25 @@ export const uiStrings: Record<
         "Załóż konto, śledź eventy i — jeśli chcesz — zarabiaj za zaproszonych gości w systemie promotorskim.",
       createAccount: "Załóż konto",
       promoterProgram: "Program promotorski",
+      profile: "Profil",
+      lobbyTitle: "Galaxy Lobby",
+      lobbyLine1: "Poznaj ludzi.",
+      lobbyLine2: "Przejmij noc.",
+      lobbyCta: "Znajdź swoje lobby",
+      reservations: "Rezerwacje",
+      tables: "Stoliki",
+      bar: "Galaxy Bar",
+      menu: "Menu",
+      discover: "Odkryj Galaxy",
+      plan: "Interaktywny plan",
+      promoters: "Promotorzy",
+      students: "Studenci",
+      venue: "Wynajem klubu",
+      app: "Galaxy App",
+      tabStart: "Start",
+      tabEvents: "Event",
+      tabLobby: "Lobby",
+      tabAccount: "Konto",
     },
     promos: {
       eyebrow: "Oferta",
@@ -709,6 +747,25 @@ export const uiStrings: Record<
         "Create an account, follow events, and — if you want — earn from invited guests in the promoter system.",
       createAccount: "Create account",
       promoterProgram: "Promoter program",
+      profile: "Profile",
+      lobbyTitle: "Galaxy Lobby",
+      lobbyLine1: "Meet people.",
+      lobbyLine2: "Take the night.",
+      lobbyCta: "Find your lobby",
+      reservations: "Reservations",
+      tables: "Tables",
+      bar: "Galaxy Bar",
+      menu: "Menu",
+      discover: "Discover Galaxy",
+      plan: "Interactive map",
+      promoters: "Promoters",
+      students: "Students",
+      venue: "Venue hire",
+      app: "Galaxy App",
+      tabStart: "Home",
+      tabEvents: "Event",
+      tabLobby: "Lobby",
+      tabAccount: "Account",
     },
     promos: {
       eyebrow: "Offers",
@@ -1058,6 +1115,25 @@ export const uiStrings: Record<
         "Crea una cuenta, sigue los eventos y — si quieres — gana por invitados en el sistema de promotores.",
       createAccount: "Crear cuenta",
       promoterProgram: "Programa de promotores",
+      profile: "Perfil",
+      lobbyTitle: "Galaxy Lobby",
+      lobbyLine1: "Conoce gente.",
+      lobbyLine2: "Toma la noche.",
+      lobbyCta: "Encuentra tu lobby",
+      reservations: "Reservas",
+      tables: "Mesas",
+      bar: "Galaxy Bar",
+      menu: "Carta",
+      discover: "Descubre Galaxy",
+      plan: "Plano interactivo",
+      promoters: "Promotores",
+      students: "Estudiantes",
+      venue: "Alquiler del club",
+      app: "Galaxy App",
+      tabStart: "Inicio",
+      tabEvents: "Event",
+      tabLobby: "Lobby",
+      tabAccount: "Cuenta",
     },
     promos: {
       eyebrow: "Ofertas",
