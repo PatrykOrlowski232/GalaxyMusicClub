@@ -5,6 +5,9 @@ import {
   type ClubEvent,
 } from "@/data/events";
 import { eventWallDate, eventWallTime, nowWallClock } from "@/lib/datetime";
+import { isPublicClubEvent } from "@/lib/public-events";
+
+export { isPublicClubEvent };
 
 function apiToClubEvent(event: ApiEvent): ClubEvent {
   const date = eventWallDate(event.startsAt);
@@ -62,7 +65,7 @@ export const allowMockFallback = process.env.NODE_ENV !== "production";
 
 export async function fetchClubEvents(): Promise<ClubEvent[]> {
   try {
-    const rows = await listEvents();
+    const rows = (await listEvents()).filter(isPublicClubEvent);
     if (rows.length || !allowMockFallback) return rows.map(apiToClubEvent);
   } catch (error) {
     if (!allowMockFallback) {
@@ -78,7 +81,8 @@ export async function fetchClubEvent(slug: string): Promise<ClubEvent | null> {
   if (Number.isFinite(id) && id > 0) {
     try {
       const row = await getEventById(id);
-      if (row) return apiToClubEvent(row);
+      if (row && isPublicClubEvent(row)) return apiToClubEvent(row);
+      if (row && !isPublicClubEvent(row)) return null;
     } catch (error) {
       if (!allowMockFallback) {
         console.error("fetchClubEvent:", error);

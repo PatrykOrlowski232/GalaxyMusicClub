@@ -130,9 +130,13 @@ export function getFeaturedEvent(): ClubEvent {
   return upcoming[0]?.event ?? ranked[0]?.event ?? events[0];
 }
 
-export function formatEventDate(isoDate: string): string {
+export function formatEventDate(
+  isoDate: string,
+  locale: "pl" | "en" | "es" = "pl",
+): string {
+  const tag = locale === "en" ? "en-GB" : locale === "es" ? "es-ES" : "pl-PL";
   // isoDate = YYYY-MM-DD (dzień ścienny eventu)
-  return new Intl.DateTimeFormat("pl-PL", {
+  return new Intl.DateTimeFormat(tag, {
     weekday: "short",
     day: "numeric",
     month: "long",
@@ -141,13 +145,14 @@ export function formatEventDate(isoDate: string): string {
   }).format(new Date(`${isoDate}T12:00:00Z`));
 }
 
-export function statusLabel(status: EventStatus): string {
-  switch (status) {
-    case "bilety":
-      return "Bilety";
-    case "guestlist":
-      return "Guestlist";
-    case "wyprzedane":
-      return "Wyprzedane";
-  }
+export function statusLabel(
+  status: EventStatus,
+  locale: "pl" | "en" | "es" = "pl",
+): string {
+  const labels = {
+    pl: { bilety: "Bilety", guestlist: "Guestlist", wyprzedane: "Wyprzedane" },
+    en: { bilety: "Tickets", guestlist: "Guestlist", wyprzedane: "Sold out" },
+    es: { bilety: "Entradas", guestlist: "Guestlist", wyprzedane: "Agotado" },
+  } as const;
+  return labels[locale][status];
 }

@@ -9,6 +9,9 @@ const footerOrder: NavKey[] = [
   "account",
   "news",
   "venue",
+  "bar",
+  "lobby",
+  "app",
   "promoters",
   "rules",
 ];
@@ -17,7 +20,7 @@ export function Footer() {
   const { t } = useLocale();
 
   return (
-    <footer className="mt-auto border-t border-white/5 bg-galaxy-void">
+    <footer className="mt-auto border-t border-white/5 bg-black">
       <div className="mx-auto flex max-w-6xl items-center gap-4 overflow-x-auto px-4 py-5 sm:px-6">
         <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-[10px] tracking-wide text-galaxy-muted sm:text-[11px]">
           <span className="font-[family-name:var(--font-display)] tracking-[0.28em] text-white">
@@ -46,6 +49,12 @@ export function Footer() {
               {t.nav[key]}
             </Link>
           ))}
+          <Link href="/regulamin-lobby" className="hover:text-white">
+            Lobby
+          </Link>
+          <Link href="/polityka-prywatnosci" className="hover:text-white">
+            Prywatność
+          </Link>
         </nav>
       </div>
     </footer>

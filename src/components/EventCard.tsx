@@ -22,7 +22,7 @@ export function EventCard({
   event: ClubEvent;
   archived?: boolean;
 }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const floors = event.floors ?? [];
   const floorsCount = event.floorsCount ?? floors.length;
 
@@ -49,9 +49,9 @@ export function EventCard({
 
           <div className="min-w-0 flex-1 self-center">
             <p className="text-xs tracking-[0.25em] text-galaxy-muted uppercase">
-              {formatEventDate(event.date)} · {event.time}
+              {formatEventDate(event.date, locale)} · {event.time}
               {floorsCount > 0
-                ? ` · ${floorsCount} ${floorsCount === 1 ? "piętro" : "piętra"}`
+                ? ` · ${floorsCount} ${floorsCount === 1 ? t.eventPage.floorOne : t.eventPage.floorMany}`
                 : ""}
             </p>
             <h2 className="mt-2 font-[family-name:var(--font-display)] text-2xl tracking-wide text-white sm:text-3xl">
@@ -76,7 +76,7 @@ export function EventCard({
               </ul>
             ) : event.musicType ? (
               <p className="mt-3 text-xs text-galaxy-muted">
-                Styl: {event.musicType}
+                {event.musicType}
               </p>
             ) : null}
           </div>
@@ -90,7 +90,7 @@ export function EventCard({
                 : statusStyles[event.status]
             }`}
           >
-            {archived ? t.events.archiveBadge : statusLabel(event.status)}
+            {archived ? t.events.archiveBadge : statusLabel(event.status, locale)}
           </span>
           <Link
             href={`/eventy/${event.slug}`}

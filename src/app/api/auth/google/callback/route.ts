@@ -58,7 +58,7 @@ export async function GET(request: NextRequest) {
         // więc po potwierdzeniu własności adresu przez Google przestaje być ważne.
         await db
           .update(users)
-          .set({ googleId: profile.sub, password: null })
+          .set({ googleId: profile.sub, password: null, emailVerified: true })
           .where(eq(users.id, user.id));
         await db.insert(auditLogs).values({
           userId: user.id,
@@ -83,6 +83,8 @@ export async function GET(request: NextRequest) {
         googleId: profile.sub,
         password: null,
         isNewsletterMember: false,
+        emailVerified: true,
+        ageConfirmed: true,
       });
       const userId = Number(result[0].insertId);
 

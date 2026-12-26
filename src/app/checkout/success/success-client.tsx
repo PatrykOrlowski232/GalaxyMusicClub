@@ -12,6 +12,15 @@ export default function CheckoutSuccessClient() {
   const type = params.get("type");
   const free = params.get("free");
   const isLounge = type === "lounge" || !!reservationId;
+  const isBar = type === "bar";
+  const isLobby = type === "lobby";
+  const lobbyId = params.get("lobby_id");
+  const fromApp = params.get("from") === "app";
+  const lobbyHref = lobbyId
+    ? `${fromApp ? "/app/lobby" : "/lobby"}/${lobbyId}`
+    : fromApp
+      ? "/app/lobby"
+      : "/lobby";
   const [status, setStatus] = useState<"syncing" | "ok" | "error">(
     free ? "ok" : sessionId ? "syncing" : "ok",
   );
@@ -39,13 +48,21 @@ export default function CheckoutSuccessClient() {
     })();
   }, [sessionId, free]);
 
-  const okMessage = isLounge
-    ? `Zaliczka za lożę przyjęta${reservationId ? ` (rezerwacja #${reservationId})` : ""}. Status: Confirmed.`
-    : `Bilety są w Twoim koncie${orderId ? ` (order #${orderId})` : ""}.`;
+  const okMessage = isLobby
+    ? "Opłata za lobby przyjęta. Jesteś w grupie."
+    : isBar
+      ? `Zamówienie z baru jest opłacone${orderId ? ` (#${orderId})` : ""}. Kelner przyniesie je do stolika.`
+      : isLounge
+        ? `Zaliczka za lożę przyjęta${reservationId ? ` (rezerwacja #${reservationId})` : ""}. Status: Confirmed.`
+        : `Bilety są w Twoim koncie${orderId ? ` (order #${orderId})` : ""}.`;
 
-  const syncingMessage = isLounge
-    ? "Chwilę — zapisujemy zaliczkę i potwierdzamy rezerwację loży."
-    : "Chwilę — zapisujemy zamówienie i wystawiamy bilety.";
+  const syncingMessage = isLobby
+    ? "Chwilę — zapisujemy opłatę i dodajemy Cię do lobby."
+    : isBar
+      ? "Chwilę — zapisujemy płatność za zamówienie z baru."
+      : isLounge
+        ? "Chwilę — zapisujemy zaliczkę i potwierdzamy rezerwację loży."
+        : "Chwilę — zapisujemy zamówienie i wystawiamy bilety.";
 
   return (
     <div className="galaxy-bg flex min-h-dvh items-center justify-center px-4 pt-16">
@@ -67,16 +84,16 @@ export default function CheckoutSuccessClient() {
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
           <Link
-            href="/konto"
+            href={isLobby ? lobbyHref : isBar ? "/app/konto" : "/konto"}
             className="galaxy-glow bg-white px-6 py-3 text-sm font-semibold tracking-wider text-black"
           >
-            {isLounge ? "Moje rezerwacje" : "Moje bilety"}
+            {isLobby ? "Otwórz lobby" : isBar ? "Moje zamówienia" : isLounge ? "Moje rezerwacje" : "Moje bilety"}
           </Link>
           <Link
-            href="/aktualnosci"
+            href={isLobby ? (fromApp ? "/app/lobby" : "/lobby") : isBar ? "/app/bar" : "/aktualnosci"}
             className="border border-white/20 px-6 py-3 text-sm tracking-wider text-white"
           >
-            Aktualności
+            {isLobby ? "Lista lobby" : isBar ? "Bar" : "Wydarzenia"}
           </Link>
         </div>
       </div>

@@ -82,6 +82,30 @@ export async function sendNewsletterEmails(input: {
   return { sent, dryRun: false };
 }
 
+export async function sendTransactionalEmail(input: {
+  to: string;
+  subject: string;
+  text: string;
+}) {
+  if (!isMailConfigured()) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("Brak konfiguracji SMTP (SMTP_HOST, SMTP_USER, SMTP_PASS).");
+    }
+    console.info(`[mail dry-run] to=${input.to} subject="${input.subject}" ${input.text}`);
+    return { dryRun: true };
+  }
+  const transporter = getTransporter();
+  const from =
+    process.env.SMTP_FROM || `Galaxy Music Club <${process.env.SMTP_USER}>`;
+  await transporter.sendMail({
+    from,
+    to: input.to,
+    subject: input.subject,
+    text: input.text,
+  });
+  return { dryRun: false };
+}
+
 export function buildNewsEmail(input: {
   title: string;
   body: string;

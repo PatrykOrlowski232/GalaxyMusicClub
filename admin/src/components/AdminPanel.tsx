@@ -8,6 +8,7 @@ type Tab =
   | "overview"
   | "events"
   | "lounges"
+  | "lobbies"
   | "reservations"
   | "orders"
   | "tickets"
@@ -198,8 +199,10 @@ export function AdminPanel() {
   const [events, setEvents] = useState<any[]>([]);
   const [parties, setParties] = useState<any[]>([]);
   const [lounges, setLounges] = useState<any[]>([]);
+  const [lobbies, setLobbies] = useState<any[]>([]);
   const [reservations, setReservations] = useState<any[]>([]);
   const [orders, setOrders] = useState<any[]>([]);
+  const [barOrders, setBarOrders] = useState<any[]>([]);
   const [tickets, setTickets] = useState<any[]>([]);
   const [ticketLevels, setTicketLevels] = useState<any[]>([]);
   const [artists, setArtists] = useState<any[]>([]);
@@ -265,6 +268,17 @@ export function AdminPanel() {
     levelId: "3",
     price: "1000",
   });
+  const [lobbyForm, setLobbyForm] = useState({
+    title: "",
+    category: "social",
+    startDate: "",
+    startTime: "22:00",
+    drinkName: "Wino",
+    drinkPrice: "120",
+    capacity: "6",
+    description: "",
+    criteria: "",
+  });
   const [artistForm, setArtistForm] = useState({
     name: "",
     info: "",
@@ -324,11 +338,15 @@ export function AdminPanel() {
       if (tab === "lounges" || tab === "overview") {
         setLounges((await api("/api/admin/lounges")).lounges);
       }
+      if (tab === "lobbies" || tab === "overview") {
+        setLobbies((await api("/api/admin/lobbies")).lobbies);
+      }
       if (tab === "reservations") {
         setReservations((await api("/api/admin/reservations")).reservations);
       }
       if (tab === "orders") {
         setOrders((await api("/api/admin/orders")).orders);
+        setBarOrders((await api("/api/admin/bar-orders")).orders);
       }
       if (tab === "tickets") {
         setTickets((await api("/api/admin/tickets")).tickets);
@@ -373,6 +391,7 @@ export function AdminPanel() {
     { id: "overview", label: "Przegląd" },
     { id: "events", label: "Eventy" },
     { id: "lounges", label: "Loże" },
+    { id: "lobbies", label: "Lobby" },
     { id: "reservations", label: "Rezerwacje" },
     { id: "orders", label: "Zamówienia" },
     { id: "tickets", label: "Bilety" },
@@ -1204,6 +1223,200 @@ export function AdminPanel() {
         </div>
       ) : null}
 
+      {tab === "lobbies" ? (
+        <div className="mt-8 space-y-8">
+          <form
+            className="grid gap-3 border border-white/10 p-4 sm:grid-cols-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void (async () => {
+                try {
+                  await api("/api/admin/lobbies", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      title: lobbyForm.title,
+                      category: lobbyForm.category,
+                      startsAt: joinEventDateAndTime(lobbyForm.startDate, lobbyForm.startTime),
+                      drinkName: lobbyForm.drinkName,
+                      drinkPrice: Number(lobbyForm.drinkPrice),
+                      capacity: Number(lobbyForm.capacity),
+                      description: lobbyForm.description,
+                      criteria: lobbyForm.criteria,
+                    }),
+                  });
+                  setLobbyForm({
+                    ...lobbyForm,
+                    title: "",
+                    description: "",
+                    criteria: "",
+                  });
+                  await refresh();
+                } catch (err) {
+                  setError(err instanceof Error ? err.message : "Błąd");
+                }
+              })();
+            }}
+          >
+            <Field label="Nazwa">
+              <input
+                required
+                className={inputClass}
+                value={lobbyForm.title}
+                onChange={(e) => setLobbyForm({ ...lobbyForm, title: e.target.value })}
+              />
+            </Field>
+            <Field label="Kategoria">
+              <select
+                className={inputClass}
+                value={lobbyForm.category}
+                onChange={(e) => setLobbyForm({ ...lobbyForm, category: e.target.value })}
+              >
+                <option value="social">Social</option>
+                <option value="party">Party</option>
+                <option value="blind_date">Blind Date</option>
+                <option value="international">International</option>
+              </select>
+            </Field>
+            <Field label="Data">
+              <input
+                required
+                type="date"
+                className={inputClass}
+                value={lobbyForm.startDate}
+                onChange={(e) => setLobbyForm({ ...lobbyForm, startDate: e.target.value })}
+              />
+            </Field>
+            <Field label="Godzina">
+              <input
+                required
+                type="time"
+                className={inputClass}
+                value={lobbyForm.startTime}
+                onChange={(e) => setLobbyForm({ ...lobbyForm, startTime: e.target.value })}
+              />
+            </Field>
+            <Field label="Butelka">
+              <input
+                required
+                className={inputClass}
+                value={lobbyForm.drinkName}
+                onChange={(e) => setLobbyForm({ ...lobbyForm, drinkName: e.target.value })}
+              />
+            </Field>
+            <Field label="Cena butelki (PLN)">
+              <input
+                required
+                type="number"
+                min={1}
+                step="0.01"
+                className={inputClass}
+                value={lobbyForm.drinkPrice}
+                onChange={(e) => setLobbyForm({ ...lobbyForm, drinkPrice: e.target.value })}
+              />
+            </Field>
+            <Field label="Miejsca">
+              <input
+                required
+                type="number"
+                min={2}
+                max={10}
+                className={inputClass}
+                value={lobbyForm.capacity}
+                onChange={(e) => setLobbyForm({ ...lobbyForm, capacity: e.target.value })}
+              />
+            </Field>
+            <Field label="Opis">
+              <textarea
+                className={inputClass}
+                rows={3}
+                value={lobbyForm.description}
+                onChange={(e) => setLobbyForm({ ...lobbyForm, description: e.target.value })}
+              />
+            </Field>
+            <Field label="Kryteria">
+              <textarea
+                className={inputClass}
+                rows={3}
+                value={lobbyForm.criteria}
+                onChange={(e) => setLobbyForm({ ...lobbyForm, criteria: e.target.value })}
+              />
+            </Field>
+            <div className="flex items-end">
+              <button type="submit" className="galaxy-glow bg-white px-4 py-2 text-sm text-black">
+                Dodaj lobby
+              </button>
+            </div>
+          </form>
+
+          <ul className="divide-y divide-white/10 border-y border-white/10">
+            {lobbies.map((lobby) => (
+              <li key={lobby.id} className="flex flex-col gap-2 py-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <span>
+                  #{lobby.id} {lobby.title}{" "}
+                  <span className="text-galaxy-muted">
+                    ({lobby.category})
+                  </span>
+                  <span className="ml-2 text-galaxy-pink">
+                    {lobby.occupied}/{lobby.capacity}
+                  </span>
+                  <span className="ml-2 text-xs text-galaxy-muted">
+                    {lobby.drinkName} {Number(lobby.drinkPrice).toLocaleString("pl-PL")} zł ·{" "}
+                    {Number(lobby.pricePerPerson).toLocaleString("pl-PL")} zł/os.
+                  </span>
+                  <span className="mt-1 block text-xs text-galaxy-muted">
+                    {lobby.startsAt ? formatEventDateTimePl(String(lobby.startsAt)) : "—"}
+                    {lobby.isPublished ? "" : " · ukryte"}
+                  </span>
+                </span>
+                <div className="flex gap-3">
+                  <button
+                    type="button"
+                    className="text-xs text-galaxy-pink hover:underline"
+                    onClick={() => {
+                      void (async () => {
+                        try {
+                          await api("/api/admin/lobbies", {
+                            method: "PATCH",
+                            body: JSON.stringify({
+                              id: lobby.id,
+                              isPublished: !lobby.isPublished,
+                            }),
+                          });
+                          await refresh();
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : "Błąd");
+                        }
+                      })();
+                    }}
+                  >
+                    {lobby.isPublished ? "Ukryj" : "Publikuj"}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-xs text-rose-300 hover:underline"
+                    onClick={() => {
+                      void (async () => {
+                        try {
+                          await api("/api/admin/lobbies", {
+                            method: "DELETE",
+                            body: JSON.stringify({ id: lobby.id }),
+                          });
+                          await refresh();
+                        } catch (err) {
+                          setError(err instanceof Error ? err.message : "Błąd");
+                        }
+                      })();
+                    }}
+                  >
+                    Usuń
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       {tab === "reservations" ? (
         <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
           {reservations.map((r) => (
@@ -1325,6 +1538,28 @@ export function AdminPanel() {
                   </li>
                 );
               })}
+            </ul>
+          )}
+          <h2 className="mt-10 font-[family-name:var(--font-display)] text-xl tracking-wide">
+            Zamówienia z baru
+          </h2>
+          {barOrders.length === 0 ? (
+            <p className="mt-4 border-y border-white/10 py-8 text-sm text-galaxy-muted">
+              Brak zamówień z baru.
+            </p>
+          ) : (
+            <ul className="mt-4 divide-y divide-white/10 border-y border-white/10">
+              {barOrders.map((o) => (
+                <li key={o.id} className="py-4 text-sm">
+                  <p className="text-white">
+                    #{o.id} · stolik {o.tableLabel} · {Number(o.total).toLocaleString("pl-PL")} zł
+                  </p>
+                  <p className="text-galaxy-muted">
+                    {o.userEmail} · {o.destinationLabel} · {o.status}
+                  </p>
+                  <p className="mt-1 text-galaxy-muted">{o.items}</p>
+                </li>
+              ))}
             </ul>
           )}
         </div>

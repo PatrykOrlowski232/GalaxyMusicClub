@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { promotions } from "@/data/promotions";
+import { activePromotions } from "@/lib/promotions";
 import { useLocale } from "@/hooks/useLocale";
 
 export function PromotionsList() {
@@ -40,7 +40,7 @@ export function PromotionsList() {
         <div id="promocje-lista" className="pb-4">
           <p className="max-w-xl text-sm text-galaxy-muted">{t.promos.intro}</p>
           <div className="mt-4 divide-y divide-white/10">
-            {promotions.map((promo) => {
+            {activePromotions().map((promo) => {
               const copy = t.promos.items[promo.id] ?? {
                 title: promo.title,
                 description: promo.description,

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bebas_Neue, Exo_2, Orbitron } from "next/font/google";
 import { JsonLd } from "@/components/JsonLd";
 import { Providers } from "@/components/Providers";
@@ -60,9 +60,24 @@ export const metadata: Metadata = {
     follow: true,
   },
   icons: {
-    icon: DEFAULT_OG_IMAGE,
-    apple: DEFAULT_OG_IMAGE,
+    icon: [
+      { url: DEFAULT_OG_IMAGE },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Galaxy",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({

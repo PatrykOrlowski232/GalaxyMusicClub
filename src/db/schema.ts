@@ -51,6 +51,19 @@ export const users = mysqlTable(
   {
     id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
     email: varchar("email", { length: 255 }).notNull(),
+    displayName: varchar("display_name", { length: 80 }),
+    bio: varchar("bio", { length: 280 }),
+    interests: varchar("interests", { length: 500 }),
+    musicPrefs: varchar("music_prefs", { length: 300 }),
+    phone: varchar("phone", { length: 30 }),
+    phoneVerified: boolean("phone_verified").notNull().default(false),
+    emailVerified: boolean("email_verified").notNull().default(false),
+    ageConfirmed: boolean("age_confirmed").notNull().default(false),
+    avatarUrl: varchar("avatar_url", { length: 500 }),
+    blockedAt: datetime("blocked_at"),
+    deletedAt: datetime("deleted_at"),
+    phoneCode: varchar("phone_code", { length: 12 }),
+    emailToken: varchar("email_token", { length: 64 }),
     googleId: varchar("google_id", { length: 64 }),
     password: varchar("password", { length: 255 }),
     isNewsletterMember: boolean("is_newsletter_member").notNull().default(false),
@@ -575,6 +588,68 @@ export const pageViews = mysqlTable(
   ],
 );
 
+export const lobbies = mysqlTable(
+  "lobbies",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    description: text("description"),
+    criteria: text("criteria"),
+    category: varchar("category", { length: 30 }).notNull(),
+    startsAt: datetime("starts_at").notNull(),
+    drinkName: varchar("drink_name", { length: 100 }).notNull(),
+    drinkPrice: decimal("drink_price", { precision: 10, scale: 2 }).notNull(),
+    capacity: int("capacity", { unsigned: true }).notNull(),
+    minCapacity: int("min_capacity", { unsigned: true }).notNull().default(4),
+    status: varchar("status", { length: 20 }).notNull().default("OPEN"),
+    ageMin: int("age_min", { unsigned: true }),
+    ageMax: int("age_max", { unsigned: true }),
+    language: varchar("language", { length: 40 }),
+    musicPrefs: varchar("music_prefs", { length: 200 }),
+    budget: varchar("budget", { length: 80 }),
+    tags: varchar("tags", { length: 300 }),
+    visibility: varchar("visibility", { length: 20 }).notNull().default("public"),
+    joinMode: varchar("join_mode", { length: 20 }).notNull().default("auto"),
+    inviteCode: varchar("invite_code", { length: 16 }),
+    hostUserId: bigint("host_user_id", { mode: "number", unsigned: true }),
+    tableLabel: varchar("table_label", { length: 40 }),
+    createdBy: bigint("created_by", { mode: "number", unsigned: true }),
+    cancelledAt: datetime("cancelled_at"),
+    confirmedAt: datetime("confirmed_at"),
+    freeEntry: boolean("free_entry").notNull().default(true),
+    isPublished: boolean("is_published").notNull().default(true),
+    createdAt: datetime("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.id] }),
+    index("idx_lobbies_starts_at").on(t.startsAt),
+    index("idx_lobbies_category").on(t.category, t.isPublished, t.startsAt),
+  ],
+);
+
+export const lobbyMembers = mysqlTable(
+  "lobby_members",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
+    lobbyId: bigint("lobby_id", { mode: "number", unsigned: true }).notNull(),
+    userId: bigint("user_id", { mode: "number", unsigned: true }).notNull(),
+    status: varchar("status", { length: 30 }).notNull().default("joined"),
+    amount: decimal("amount", { precision: 10, scale: 2 }),
+    stripeSessionId: varchar("stripe_session_id", { length: 255 }),
+    paidAt: datetime("paid_at"),
+    ticketCode: varchar("ticket_code", { length: 24 }),
+    refundedAt: datetime("refunded_at"),
+    stripePaymentIntent: varchar("stripe_payment_intent", { length: 255 }),
+    joinedAt: datetime("joined_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.id] }),
+    uniqueIndex("uq_lobby_members_lobby_user").on(t.lobbyId, t.userId),
+    index("idx_lobby_members_lobby").on(t.lobbyId, t.status),
+    index("idx_lobby_members_user").on(t.userId),
+  ],
+);
+
 export const trafficDailySnapshots = mysqlTable(
   "traffic_daily_snapshots",
   {
@@ -589,5 +664,141 @@ export const trafficDailySnapshots = mysqlTable(
     primaryKey({ columns: [t.id] }),
     uniqueIndex("uq_traffic_daily_day").on(t.day),
     index("idx_traffic_daily_day").on(t.day),
+  ],
+);
+
+export const barOrders = mysqlTable(
+  "bar_orders",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
+    userId: bigint("user_id", { mode: "number", unsigned: true }).notNull(),
+    destinationKind: varchar("destination_kind", { length: 20 }).notNull(),
+    lobbyId: bigint("lobby_id", { mode: "number", unsigned: true }),
+    reservationId: bigint("reservation_id", { mode: "number", unsigned: true }),
+    tableLabel: varchar("table_label", { length: 40 }).notNull(),
+    destinationLabel: varchar("destination_label", { length: 200 }).notNull(),
+    subtotal: decimal("subtotal", { precision: 12, scale: 2 }).notNull(),
+    discount: decimal("discount", { precision: 12, scale: 2 }).notNull().default("0.00"),
+    total: decimal("total", { precision: 12, scale: 2 }).notNull(),
+    status: varchar("status", { length: 30 }).notNull().default("AwaitingPayment"),
+    stripeSessionId: varchar("stripe_session_id", { length: 255 }),
+    createdAt: datetime("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+    paidAt: datetime("paid_at"),
+  },
+  (t) => [
+    primaryKey({ columns: [t.id] }),
+    index("idx_bar_orders_user").on(t.userId, t.createdAt),
+    index("idx_bar_orders_status").on(t.status, t.createdAt),
+    index("idx_bar_orders_lobby").on(t.lobbyId),
+    index("idx_bar_orders_reservation").on(t.reservationId),
+  ],
+);
+
+export const barOrderItems = mysqlTable(
+  "bar_order_items",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
+    barOrderId: bigint("bar_order_id", { mode: "number", unsigned: true }).notNull(),
+    itemId: varchar("item_id", { length: 80 }).notNull(),
+    name: varchar("name", { length: 150 }).notNull(),
+    quantity: int("quantity", { unsigned: true }).notNull(),
+    unitPrice: decimal("unit_price", { precision: 10, scale: 2 }).notNull(),
+    totalPrice: decimal("total_price", { precision: 12, scale: 2 }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.id] }),
+    index("idx_bar_order_items_order").on(t.barOrderId),
+  ],
+);
+
+export const lobbyMessages = mysqlTable(
+  "lobby_messages",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
+    lobbyId: bigint("lobby_id", { mode: "number", unsigned: true }).notNull(),
+    userId: bigint("user_id", { mode: "number", unsigned: true }).notNull(),
+    body: varchar("body", { length: 1000 }).notNull(),
+    hidden: boolean("hidden").notNull().default(false),
+    createdAt: datetime("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.id] }),
+    index("idx_lobby_messages_lobby").on(t.lobbyId, t.createdAt),
+  ],
+);
+
+export const lobbyNotifications = mysqlTable(
+  "lobby_notifications",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
+    userId: bigint("user_id", { mode: "number", unsigned: true }).notNull(),
+    lobbyId: bigint("lobby_id", { mode: "number", unsigned: true }),
+    kind: varchar("kind", { length: 40 }).notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    body: varchar("body", { length: 500 }).notNull(),
+    readAt: datetime("read_at"),
+    createdAt: datetime("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.id] }),
+    index("idx_lobby_notifications_user").on(t.userId, t.createdAt),
+  ],
+);
+
+export const userBlocks = mysqlTable(
+  "user_blocks",
+  {
+    blockerId: bigint("blocker_id", { mode: "number", unsigned: true }).notNull(),
+    blockedId: bigint("blocked_id", { mode: "number", unsigned: true }).notNull(),
+    createdAt: datetime("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] })],
+);
+
+export const userReports = mysqlTable(
+  "user_reports",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
+    reporterId: bigint("reporter_id", { mode: "number", unsigned: true }).notNull(),
+    targetUserId: bigint("target_user_id", { mode: "number", unsigned: true }),
+    lobbyId: bigint("lobby_id", { mode: "number", unsigned: true }),
+    reason: varchar("reason", { length: 500 }).notNull(),
+    status: varchar("status", { length: 20 }).notNull().default("open"),
+    createdAt: datetime("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.id] }),
+    index("idx_user_reports_status").on(t.status, t.createdAt),
+  ],
+);
+
+export const lobbySurveys = mysqlTable(
+  "lobby_surveys",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
+    lobbyId: bigint("lobby_id", { mode: "number", unsigned: true }).notNull(),
+    userId: bigint("user_id", { mode: "number", unsigned: true }).notNull(),
+    rating: int("rating", { unsigned: true }).notNull(),
+    comment: varchar("comment", { length: 500 }),
+    createdAt: datetime("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.id] }),
+    uniqueIndex("uq_lobby_surveys_lobby_user").on(t.lobbyId, t.userId),
+  ],
+);
+
+export const lobbyPromoCodes = mysqlTable(
+  "lobby_promo_codes",
+  {
+    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().notNull(),
+    code: varchar("code", { length: 24 }).notNull(),
+    percentOff: int("percent_off", { unsigned: true }).notNull(),
+    active: boolean("active").notNull().default(true),
+    createdAt: datetime("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (t) => [
+    primaryKey({ columns: [t.id] }),
+    uniqueIndex("uq_lobby_promo_codes_code").on(t.code),
   ],
 );

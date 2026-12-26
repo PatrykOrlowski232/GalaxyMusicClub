@@ -3,7 +3,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { venueEventTypes } from "@/data/venue";
 import { useAuth } from "@/hooks/useMockAuth";
-
 export function VenueInquiryForm() {
   const { user } = useAuth();
   const [name, setName] = useState("");
@@ -11,6 +10,16 @@ export function VenueInquiryForm() {
   const [phone, setPhone] = useState("");
   const [eventType, setEventType] = useState<string>(venueEventTypes[0]);
   const [eventDate, setEventDate] = useState("");
+
+  function parseDisplayDate(value: string): string | null {
+    const match = value.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
+    if (!match) return null;
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  }
   const [guests, setGuests] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -24,6 +33,11 @@ export function VenueInquiryForm() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    const isoDate = eventDate.trim() ? parseDisplayDate(eventDate) : null;
+    if (eventDate.trim() && !isoDate) {
+      setError("Podaj datę w formacie dd.mm.rrrr.");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/venue-inquiries", {
@@ -35,7 +49,7 @@ export function VenueInquiryForm() {
           email,
           phone: phone || null,
           eventType,
-          eventDate: eventDate || null,
+          eventDate: isoDate,
           guests: guests ? Number(guests) : null,
           message: message || null,
         }),
@@ -132,7 +146,10 @@ export function VenueInquiryForm() {
         <label className="flex flex-col gap-2 text-sm">
           <span className="text-galaxy-muted">Preferowana data</span>
           <input
-            type="date"
+            type="text"
+            inputMode="numeric"
+            placeholder="dd.mm.rrrr"
+            autoComplete="off"
             value={eventDate}
             onChange={(e) => setEventDate(e.target.value)}
             className={inputClass}

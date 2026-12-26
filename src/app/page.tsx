@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Hero } from "@/components/Hero";
 import {
+  HomeExploreSection,
   HomeFeaturedSection,
   HomeJoinSection,
-  HomeKlubSection,
 } from "@/components/HomeSections";
 import { getFeaturedEvent } from "@/data/events";
 import {
@@ -29,8 +29,8 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
-      <HomeKlubSection />
       <HomeFeaturedSection featured={featured} />
+      <HomeExploreSection />
       <HomeJoinSection />
     </>
   );

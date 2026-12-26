@@ -256,7 +256,7 @@ export function ClubFloorMap() {
   }
 
   return (
-    <section className="mt-12">
+    <section className="mt-10">
       <h2 className="font-[family-name:var(--font-display)] text-2xl tracking-wide">
         {t.venue.mapTitle}
       </h2>
@@ -268,7 +268,7 @@ export function ClubFloorMap() {
             onClick={() => selectFloor(id)}
             className={`border px-4 py-2 text-xs tracking-wider uppercase transition ${
               floor === id
-                ? "border-galaxy-magenta text-galaxy-pink"
+                ? "border-galaxy-magenta text-galaxy-magenta"
                 : "border-white/15 text-galaxy-muted hover:border-white/40 hover:text-white"
             }`}
           >
@@ -276,21 +276,24 @@ export function ClubFloorMap() {
           </button>
         ))}
       </div>
-      <div className="mt-4 overflow-hidden border border-white/10">
-        {floor === 1 ? (
-          <FloorOne
-            selectedId={selected?.id ?? null}
-            onSelect={(id, label) => setSelected({ id, label })}
-            onSwitch={() => selectFloor(2)}
-          />
-        ) : (
-          <FloorTwo
-            selectedId={selected?.id ?? null}
-            onSelect={(id, label) => setSelected({ id, label })}
-            onSwitch={() => selectFloor(1)}
-          />
-        )}
+      <div className="mt-4 overflow-x-auto border border-white/10">
+        <div className="min-w-[640px]">
+          {floor === 1 ? (
+            <FloorOne
+              selectedId={selected?.id ?? null}
+              onSelect={(id, label) => setSelected({ id, label })}
+              onSwitch={() => selectFloor(2)}
+            />
+          ) : (
+            <FloorTwo
+              selectedId={selected?.id ?? null}
+              onSelect={(id, label) => setSelected({ id, label })}
+              onSwitch={() => selectFloor(1)}
+            />
+          )}
+        </div>
       </div>
+      <p className="mt-2 text-xs text-galaxy-muted sm:hidden">{t.venue.mapScroll}</p>
       <p className="mt-3 text-sm text-galaxy-muted">
         {selected ? t.venue.mapSelected(selected.label) : t.venue.mapHint}
       </p>

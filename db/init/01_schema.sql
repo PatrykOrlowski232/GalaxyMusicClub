@@ -447,6 +447,19 @@ CREATE TABLE IF NOT EXISTS `user_account_types` (
 CREATE TABLE IF NOT EXISTS `users` (
   `id` bigint unsigned NOT NULL AUTO_INCREMENT,
   `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `display_name` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `bio` varchar(280) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `interests` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `music_prefs` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone` varchar(30) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `phone_verified` tinyint(1) NOT NULL DEFAULT '0',
+  `email_verified` tinyint(1) NOT NULL DEFAULT '0',
+  `age_confirmed` tinyint(1) NOT NULL DEFAULT '0',
+  `avatar_url` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `blocked_at` datetime DEFAULT NULL,
+  `deleted_at` datetime DEFAULT NULL,
+  `phone_code` varchar(12) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `email_token` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `google_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `password` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `is_newsletter_member` tinyint(1) NOT NULL DEFAULT '0',
@@ -473,6 +486,161 @@ CREATE TABLE IF NOT EXISTS `venue_inquiries` (
   KEY `idx_venue_inquiries_status` (`status`),
   KEY `fk_venue_inquiries_user` (`user_id`),
   CONSTRAINT `fk_venue_inquiries_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `lobbies` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `title` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
+  `criteria` text COLLATE utf8mb4_unicode_ci,
+  `category` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `starts_at` datetime NOT NULL,
+  `drink_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `drink_price` decimal(10,2) NOT NULL,
+  `capacity` int unsigned NOT NULL,
+  `min_capacity` int unsigned NOT NULL DEFAULT '4',
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'OPEN',
+  `age_min` int unsigned DEFAULT NULL,
+  `age_max` int unsigned DEFAULT NULL,
+  `language` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `music_prefs` varchar(200) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `budget` varchar(80) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `tags` varchar(300) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `visibility` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'public',
+  `join_mode` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'auto',
+  `invite_code` varchar(16) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `host_user_id` bigint unsigned DEFAULT NULL,
+  `table_label` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_by` bigint unsigned DEFAULT NULL,
+  `cancelled_at` datetime DEFAULT NULL,
+  `confirmed_at` datetime DEFAULT NULL,
+  `free_entry` tinyint(1) NOT NULL DEFAULT '1',
+  `is_published` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_lobbies_starts_at` (`starts_at`),
+  KEY `idx_lobbies_category` (`category`,`is_published`,`starts_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `lobby_members` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `lobby_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `status` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'joined',
+  `amount` decimal(10,2) DEFAULT NULL,
+  `stripe_session_id` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `paid_at` datetime DEFAULT NULL,
+  `ticket_code` varchar(24) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `refunded_at` datetime DEFAULT NULL,
+  `stripe_payment_intent` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `joined_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_lobby_members_lobby_user` (`lobby_id`,`user_id`),
+  KEY `idx_lobby_members_lobby` (`lobby_id`,`status`),
+  KEY `idx_lobby_members_user` (`user_id`),
+  CONSTRAINT `fk_lobby_members_lobby` FOREIGN KEY (`lobby_id`) REFERENCES `lobbies` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_lobby_members_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `bar_orders` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `destination_kind` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `lobby_id` bigint unsigned DEFAULT NULL,
+  `reservation_id` bigint unsigned DEFAULT NULL,
+  `table_label` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `destination_label` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `subtotal` decimal(12,2) NOT NULL,
+  `discount` decimal(12,2) NOT NULL DEFAULT '0.00',
+  `total` decimal(12,2) NOT NULL,
+  `status` varchar(30) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'AwaitingPayment',
+  `stripe_session_id` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `paid_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_bar_orders_user` (`user_id`,`created_at`),
+  KEY `idx_bar_orders_status` (`status`,`created_at`),
+  KEY `idx_bar_orders_lobby` (`lobby_id`),
+  KEY `idx_bar_orders_reservation` (`reservation_id`),
+  CONSTRAINT `fk_bar_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_bar_orders_lobby` FOREIGN KEY (`lobby_id`) REFERENCES `lobbies` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  CONSTRAINT `fk_bar_orders_reservation` FOREIGN KEY (`reservation_id`) REFERENCES `lounge_reservations` (`id`) ON DELETE SET NULL ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `bar_order_items` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `bar_order_id` bigint unsigned NOT NULL,
+  `item_id` varchar(80) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(150) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `quantity` int unsigned NOT NULL,
+  `unit_price` decimal(10,2) NOT NULL,
+  `total_price` decimal(12,2) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_bar_order_items_order` (`bar_order_id`),
+  CONSTRAINT `fk_bar_order_items_order` FOREIGN KEY (`bar_order_id`) REFERENCES `bar_orders` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `lobby_messages` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `lobby_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `body` varchar(1000) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `hidden` tinyint(1) NOT NULL DEFAULT '0',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_lobby_messages_lobby` (`lobby_id`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `lobby_notifications` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `user_id` bigint unsigned NOT NULL,
+  `lobby_id` bigint unsigned DEFAULT NULL,
+  `kind` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(200) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `body` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `read_at` datetime DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_lobby_notifications_user` (`user_id`,`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `user_blocks` (
+  `blocker_id` bigint unsigned NOT NULL,
+  `blocked_id` bigint unsigned NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`blocker_id`,`blocked_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `user_reports` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `reporter_id` bigint unsigned NOT NULL,
+  `target_user_id` bigint unsigned DEFAULT NULL,
+  `lobby_id` bigint unsigned DEFAULT NULL,
+  `reason` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'open',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `lobby_surveys` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `lobby_id` bigint unsigned NOT NULL,
+  `user_id` bigint unsigned NOT NULL,
+  `rating` int unsigned NOT NULL,
+  `comment` varchar(500) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_lobby_surveys_lobby_user` (`lobby_id`,`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `lobby_promo_codes` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `code` varchar(24) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `percent_off` int unsigned NOT NULL,
+  `active` tinyint(1) NOT NULL DEFAULT '1',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_lobby_promo_codes_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

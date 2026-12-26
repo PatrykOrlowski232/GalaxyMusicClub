@@ -25,6 +25,8 @@ import { getPromoterCommissionRate } from "@/lib/promoter";
 import { getAppUrl, getStripe } from "@/lib/stripe";
 import { isStripeSessionPaid } from "@/lib/stripe-session";
 import { createLoungeReservation } from "@/server/queries";
+import { expireBarOrder, fulfillBarOrder } from "@/server/bar-orders";
+import { expireLobbyJoin, fulfillLobbyJoin } from "@/server/lobbies";
 
 type Executor = typeof db;
 
@@ -239,6 +241,12 @@ export async function fulfillCheckoutSession(session: StripeSessionLike) {
   if (meta.kind === "lounge_deposit") {
     return fulfillLoungeDeposit(session);
   }
+  if (meta.kind === "bar_order") {
+    return fulfillBarOrder(session);
+  }
+  if (meta.kind === "lobby_join") {
+    return fulfillLobbyJoin(session);
+  }
 
   const paymentId = Number(meta.paymentId);
   const promoterUserId = meta.promoterUserId ? Number(meta.promoterUserId) : null;
@@ -375,6 +383,14 @@ export async function expireCheckoutSession(session: StripeSessionLike) {
   if (meta.kind === "lounge_deposit") {
     const reservationId = Number(meta.reservationId);
     if (reservationId) await cancelLoungeReservationIfUnpaid(reservationId, session.id);
+    return;
+  }
+  if (meta.kind === "bar_order") {
+    await expireBarOrder(session);
+    return;
+  }
+  if (meta.kind === "lobby_join") {
+    await expireLobbyJoin(session);
     return;
   }
   const orderId = Number(meta.orderId);

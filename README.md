@@ -17,6 +17,8 @@ npm run preview
 
 Podgląd lokalny (Windows + istniejący MySQL): baza `galaxy` / user `galaxy` / hasło `galaxy`, aplikacja na **http://localhost:3000**.
 
+Aplikacja PWA gościa: **http://localhost:3000/app** — start, Galaxy Lobby, eventy, bar i konto. Można dodać do ekranu głównego. W zakładce Bar, przy aktywnym lobby albo rezerwacji, można zamówić do stolika i zapłacić online.
+
 Panel Admin (osobna aplikacja): **http://localhost:3001** — `npm run dev:admin` (albo `npm run dev:all`).
 Skaner biletów: **http://localhost:3001/skaner**. To samo logowanie (cookie + `AUTH_SECRET`), role Admin/Owner/Barman/Manager.
 
@@ -34,6 +36,9 @@ MySQL: `localhost:3306`, baza `galaxy`, user/hasło `galaxy` / `galaxy`.
 | `GET /api/events/[id]` | szczegóły eventu |
 | `GET /api/lounges` | loże + piętra |
 | `POST /api/lounges/reservations` | `lounge_reservations` |
+| `GET /api/lobbies` | otwarte lobby (integracja / randki) |
+| `POST /api/lobbies/[id]/join` | dołączenie do lobby |
+| `DELETE /api/lobbies/[id]/join` | opuszczenie lobby |
 | `GET/POST /api/promoters/me` | portfel / aktywacja Promotor |
 | `GET /api/promoters/[code]` | publiczne zaproszenie |
 

@@ -1,10 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LobbyProfileCard } from "@/components/LobbyProfileCard";
 import { TicketActions } from "@/components/TicketActions";
 import { useAuth } from "@/hooks/useMockAuth";
 import { formatEventDateTimePl } from "@/lib/datetime";
+import { galaxyLobbyPath, isGalaxyAppPath } from "@/lib/pwa";
 
 type Reservation = {
   id: number;
@@ -31,6 +34,26 @@ type ActiveTicket = {
   createdAt: string;
 };
 
+type UserLobby = {
+  id: number;
+  title: string;
+  category: string;
+  startsAt: string | null;
+  drinkName: string;
+  drinkPrice: number;
+  capacity: number;
+  pricePerPerson: number;
+};
+
+type BarOrder = {
+  id: number;
+  tableLabel: string;
+  destinationLabel: string;
+  total: number;
+  status: string;
+  items: Array<{ name: string; quantity: number }>;
+};
+
 function formatWhen(iso: string) {
   if (!iso) return "—";
   try {
@@ -42,8 +65,13 @@ function formatWhen(iso: string) {
 
 export function ProfilePanel() {
   const { user, logout, refresh } = useAuth();
+  const pathname = usePathname();
+  const lobbyHref = galaxyLobbyPath(pathname);
+  const eventsHref = isGalaxyAppPath(pathname) ? "/app/eventy" : "/aktualnosci";
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [activeTickets, setActiveTickets] = useState<ActiveTicket[]>([]);
+  const [userLobbies, setUserLobbies] = useState<UserLobby[]>([]);
+  const [barOrders, setBarOrders] = useState<BarOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [newsletter, setNewsletter] = useState(false);
@@ -69,6 +97,8 @@ export function ProfilePanel() {
         }
         setReservations(data.reservations ?? []);
         setActiveTickets(data.activeTickets ?? []);
+        setUserLobbies(data.lobbies ?? []);
+        setBarOrders(data.barOrders ?? []);
       } catch {
         setError("Baza / API niedostępne.");
       } finally {
@@ -123,14 +153,16 @@ export function ProfilePanel() {
           <dd>{user.id}</dd>
         </div>
         <div className="flex justify-between gap-4">
-          <dt className="text-galaxy-muted">Role</dt>
-          <dd>{user.roles.length ? user.roles.join(", ") : "Brak"}</dd>
-        </div>
-        <div className="flex justify-between gap-4">
-          <dt className="text-galaxy-muted">Status</dt>
-          <dd>{isPromoter ? "Promotor" : "Customer"}</dd>
+          <dt className="text-galaxy-muted">Rola</dt>
+          <dd>
+            {user.roles.length
+              ? user.roles.map((role) => (role === "Customer" ? "Gość" : role)).join(", ")
+              : "Gość"}
+          </dd>
         </div>
       </dl>
+
+      <LobbyProfileCard />
 
       <div className="mt-8 border border-white/10 p-5">
         <p className="text-xs tracking-[0.25em] text-galaxy-pink uppercase">
@@ -178,8 +210,8 @@ export function ProfilePanel() {
               Aktywne bilety
             </h2>
           </div>
-          <Link href="/aktualnosci" className="text-xs tracking-wider text-galaxy-muted hover:text-white">
-            Aktualności →
+          <Link href={eventsHref} className="text-xs tracking-wider text-galaxy-muted hover:text-white">
+            Wydarzenia →
           </Link>
         </div>
 
@@ -230,7 +262,7 @@ export function ProfilePanel() {
               Twoje rezerwacje
             </h2>
           </div>
-          <Link href="/aktualnosci" className="text-xs tracking-wider text-galaxy-muted hover:text-white">
+          <Link href={eventsHref} className="text-xs tracking-wider text-galaxy-muted hover:text-white">
             Zarezerwuj →
           </Link>
         </div>
@@ -272,6 +304,86 @@ export function ProfilePanel() {
                         : ""}
                     </p>
                   ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-14">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs tracking-[0.3em] text-galaxy-pink uppercase">Bar</p>
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl tracking-wide">
+              Zamówienia do stolika
+            </h2>
+          </div>
+        </div>
+        {loading ? (
+          <p className="mt-4 text-sm text-galaxy-muted">Ładowanie…</p>
+        ) : barOrders.length === 0 ? (
+          <p className="mt-4 text-sm text-galaxy-muted">Brak zamówień z baru.</p>
+        ) : (
+          <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
+            {barOrders.map((order) => (
+              <li key={order.id} className="py-4 text-sm">
+                <p className="text-white">
+                  #{order.id} · stolik {order.tableLabel} · {order.total.toLocaleString("pl-PL")} zł
+                </p>
+                <p className="mt-1 text-galaxy-muted">
+                  {order.destinationLabel} · {order.status === "Paid" ? "Opłacone" : order.status === "Cancelled" ? "Anulowane" : "Oczekuje na płatność"}
+                </p>
+                <p className="mt-1 text-galaxy-muted">
+                  {order.items.map((item) => `${item.quantity}× ${item.name}`).join(", ")}
+                </p>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-14">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <p className="text-xs tracking-[0.3em] text-lobby-red-soft uppercase">Lobby</p>
+            <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl tracking-wide">
+              Twoje grupy
+            </h2>
+          </div>
+          <Link href={lobbyHref} className="text-xs tracking-wider text-galaxy-muted hover:text-white">
+            Lobby →
+          </Link>
+        </div>
+
+        {loading ? (
+          <p className="mt-4 text-sm text-galaxy-muted">Ładowanie…</p>
+        ) : error ? (
+          <p className="mt-4 text-sm text-rose-300">{error}</p>
+        ) : userLobbies.length === 0 ? (
+          <p className="mt-4 text-sm text-galaxy-muted">
+            Nie jesteś jeszcze w żadnym lobby. Dołącz na stronie Lobby.
+          </p>
+        ) : (
+          <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
+            {userLobbies.map((lobby) => (
+              <li
+                key={lobby.id}
+                className="flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <p className="font-[family-name:var(--font-display)] tracking-wide text-white">
+                    {lobby.title}
+                  </p>
+                  <p className="mt-1 text-sm text-galaxy-muted">
+                    {lobby.drinkName} · {lobby.capacity} os.
+                  </p>
+                </div>
+                <div className="text-sm text-galaxy-muted sm:text-right">
+                  <p>{lobby.startsAt ? formatWhen(lobby.startsAt) : "—"}</p>
+                  <p className="text-lobby-red-soft">
+                    {lobby.pricePerPerson.toLocaleString("pl-PL")} zł / os.
+                  </p>
                 </div>
               </li>
             ))}

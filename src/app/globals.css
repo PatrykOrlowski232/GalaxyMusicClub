@@ -8,6 +8,11 @@
   --color-galaxy-indigo: #3d1a8c;
   --color-galaxy-blue: #2b4cff;
   --color-galaxy-pink: #d4a0c8;
+  --color-lobby-red: #e11d2e;
+  --color-lobby-red-soft: #ff6b73;
+  --color-galaxy-orange: #fb923c;
+  --color-galaxy-events: #c084fc;
+  --color-galaxy-bar: #3ee0d0;
   --color-galaxy-white: #f5f5f7;
   --color-galaxy-muted: #9a94a8;
 
@@ -98,9 +103,9 @@
 }
 
 .galaxy-bg {
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in oklab, #9b2dff 28%, transparent), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 80% 20%, color-mix(in oklab, #e91e8c 18%, transparent), transparent 55%),
-    radial-gradient(ellipse 40% 35% at 15% 40%, color-mix(in oklab, #2b4cff 16%, transparent), transparent 50%),
-    #000000;
+  background: #000000;
+}
+
+body.pwa-banner-visible {
+  padding-bottom: 5.25rem;
 }

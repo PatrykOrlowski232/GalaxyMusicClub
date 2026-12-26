@@ -13,6 +13,7 @@ export function AuthForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newsletter, setNewsletter] = useState(false);
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -29,7 +30,7 @@ export function AuthForm() {
     const result =
       mode === "login"
         ? await login(email, password)
-        : await register(email, password, newsletter);
+        : await register(email, password, newsletter, ageConfirmed);
 
     setLoading(false);
     if (!result.ok) setError(result.error);
@@ -95,6 +96,19 @@ export function AuthForm() {
             placeholder="••••••••"
           />
         </label>
+
+        {mode === "register" ? (
+          <label className="flex items-start gap-3 text-sm text-galaxy-muted">
+            <input
+              type="checkbox"
+              required
+              checked={ageConfirmed}
+              onChange={(e) => setAgeConfirmed(e.target.checked)}
+              className="mt-0.5 size-4 accent-galaxy-magenta"
+            />
+            <span>Potwierdzam, że mam ukończone 18 lat.</span>
+          </label>
+        ) : null}
 
         {mode === "register" ? (
           <label className="flex items-start gap-3 text-sm text-galaxy-muted">

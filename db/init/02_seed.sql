@@ -46,7 +46,10 @@ INSERT IGNORE INTO `transaction_types` (`id`, `name`) VALUES
   (3, 'PromotorPayout'),
   (4, 'Refund'),
   (5, 'Adjustment'),
-  (6, 'LoungeDeposit');
+  (6, 'LoungeDeposit'),
+  (7, 'BarSale'),
+  (8, 'LobbyJoin'),
+  (9, 'LobbyRefund');
 
 INSERT IGNORE INTO `levels` (`id`, `name`) VALUES
   (2, 'Piętro 1'),

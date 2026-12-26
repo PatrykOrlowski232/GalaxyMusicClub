@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   barCategories,
@@ -9,6 +10,7 @@ import {
   type BarMenuItem,
 } from "@/data/bar-menu";
 import { useLocale } from "@/hooks/useLocale";
+import { BarOrderPanel } from "@/components/BarOrderPanel";
 
 const SAVED_KEY = "galaxy-saved-drinks";
 
@@ -82,35 +84,59 @@ function MenuActions({ item }: { item: BarMenuItem }) {
   );
 }
 
-export function BarPageContent() {
+export function BarPageContent({ enableOrdering = false }: { enableOrdering?: boolean }) {
   const { t } = useLocale();
   const [category, setCategory] = useState<BarCategoryId>("drinks");
+  const [cart, setCart] = useState<Record<string, number>>({});
   const items = barMenu[category];
   const featured = items.filter((item) => item.image);
+
+  function addToCart(id: string) {
+    setCart((current) => ({ ...current, [id]: Math.min(20, (current[id] ?? 0) + 1) }));
+  }
+
+  function changeQty(id: string, quantity: number) {
+    setCart((current) => {
+      const next = { ...current };
+      if (quantity <= 0) delete next[id];
+      else next[id] = Math.min(20, quantity);
+      return next;
+    });
+  }
 
   return (
     <>
       <h1 className="sr-only">{t.bar.title}</h1>
-      <video
-        className="block aspect-video h-auto w-full bg-black object-fill [mask-image:linear-gradient(to_bottom,black_62%,transparent)] [-webkit-mask-image:linear-gradient(to_bottom,black_62%,transparent)]"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="auto"
-        disablePictureInPicture
-        aria-label={t.bar.videoLabel}
-      >
-        <source src="/bar-v3.mp4" type="video/mp4" />
-      </video>
+      <section className="relative isolate min-h-[220px] overflow-hidden sm:min-h-[280px]">
+        <video
+          className="absolute inset-0 h-full w-full object-cover"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-label={t.bar.videoLabel}
+        >
+          <source src="/bar-v3.mp4" type="video/mp4" />
+        </video>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/45 to-black" />
+        <div className="relative mx-auto flex min-h-[220px] max-w-lg flex-col items-center justify-center px-4 py-10 text-center sm:min-h-[280px]">
+          <p className="font-[family-name:var(--font-display)] text-3xl tracking-[0.28em] sm:text-4xl">
+            GALAXY
+          </p>
+          <p className="mt-2 text-xs tracking-[0.45em] text-[#3ee0d0]">BAR</p>
+          <p className="mt-4 max-w-xs text-sm text-white/85">{t.bar.tagline}</p>
+        </div>
+      </section>
 
-      <div className="relative -mt-24 px-4 sm:-mt-32 sm:px-6">
+      <div className="relative px-4 sm:px-6">
         <section className="mx-auto max-w-[780px] scroll-mt-20 overflow-hidden rounded-[28px] bg-[#05070c] px-3 pb-6 pt-7 shadow-[0_0_0_1px_rgba(255,255,255,0.06)] sm:px-7">
           <h2 className="text-center font-[family-name:var(--font-display)] text-4xl tracking-[0.28em] text-[#3ee0d0] uppercase">
             {t.bar.menuTitle}
           </h2>
 
-          <div className="mt-4 flex justify-start gap-1.5 overflow-x-auto pb-1 sm:justify-center sm:gap-2">
+          <div className="mt-4 flex flex-wrap justify-center gap-1.5 sm:gap-2">
             {barCategories.map((id) => {
               const active = category === id;
               return (
@@ -145,7 +171,7 @@ export function BarPageContent() {
                     />
                     <MenuActions item={item} />
                   </div>
-                  <h3 className="mt-2 truncate text-center text-base text-white">{item.name}</h3>
+                  <h3 className="mt-2 text-center text-sm leading-snug text-white sm:text-base">{item.name}</h3>
                   <p className="text-center text-base text-[#3ee0d0]">{item.price}</p>
                 </article>
               ))}
@@ -156,16 +182,38 @@ export function BarPageContent() {
             {items.map((item) => (
               <li
                 key={item.id}
-                className="flex items-baseline justify-between gap-3 border-t border-white/10 py-4"
+                className="flex flex-col gap-2 border-t border-white/10 py-4 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3"
               >
-                <span className="min-w-0 text-[17px] text-white">{item.name}</span>
-                <span className="flex shrink-0 items-baseline gap-3 text-base">
+                <span className="min-w-0 break-words text-[17px] text-white">{item.name}</span>
+                <span className="flex shrink-0 items-center justify-between gap-3 text-base sm:justify-end">
                   {item.detail ? <span className="text-white/45">{item.detail}</span> : null}
                   <span className="min-w-12 text-right text-[#3ee0d0]">{item.price}</span>
+                  {enableOrdering ? (
+                    <button
+                      type="button"
+                      onClick={() => addToCart(item.id)}
+                      className="rounded-full bg-[#1a1d24] px-2.5 py-1 text-xs text-white/80 hover:text-white"
+                    >
+                      {t.bar.add}
+                    </button>
+                  ) : null}
                 </span>
               </li>
             ))}
           </ul>
+          {enableOrdering ? (
+            <BarOrderPanel cart={cart} onAdd={addToCart} onChangeQty={changeQty} />
+          ) : (
+            <div className="mt-6 border-t border-white/10 pt-5 text-center">
+              <p className="text-sm text-white/70">{t.bar.orderPublic}</p>
+              <Link
+                href="/app/bar"
+                className="mt-3 inline-block rounded-full bg-[#3ee0d0] px-4 py-2 text-sm font-semibold text-black"
+              >
+                {t.bar.orderPublicCta}
+              </Link>
+            </div>
+          )}
         </section>
       </div>
     </>

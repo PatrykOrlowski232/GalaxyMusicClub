@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "@/hooks/useLocale";
 
 type LoungeSpot = {
   id: number;
@@ -86,6 +87,7 @@ export function LoungeFloorPlan({
   selectedId: number | null;
   onSelect: (id: number) => void;
 }) {
+  const { t } = useLocale();
   const [floor, setFloor] = useState<FloorId>(1);
   const spots = floor === 1 ? FLOOR_1_SPOTS : FLOOR_2_SPOTS;
   const byCode = new Map(
@@ -112,12 +114,12 @@ export function LoungeFloorPlan({
                 : "border-white/15 text-galaxy-muted hover:border-white/40 hover:text-white"
             }`}
           >
-            Piętro {id}
+            {t.eventPage.floorLabel(id)}
           </button>
         ))}
       </div>
       <p className="text-sm text-galaxy-muted">
-        Kliknij lożę, stolik albo VIP na planie. Zajęte miejsce jest wyszarzone i oznaczone kłódką.
+        {t.eventPage.mapHint}
       </p>
       <div className="relative overflow-hidden border border-white/10 bg-[#07040f]">
         {/* eslint-disable-next-line @next/next/no-img-element */}

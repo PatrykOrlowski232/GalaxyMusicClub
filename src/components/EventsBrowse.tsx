@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { SmartImage } from "@/components/SmartImage";
+import { EventArtwork } from "@/components/EventArtwork";
 import type { ClubEvent } from "@/data/events";
 import { nowWallClock } from "@/lib/datetime";
 import { useLocale } from "@/hooks/useLocale";
@@ -69,32 +69,17 @@ function initialMonth(events: ClubEvent[]): { year: number; month: number } {
 
 function EventPoster({
   event,
+  compact = false,
   className,
-  sizes,
 }: {
   event: ClubEvent;
-  className: string;
-  sizes: string;
+  compact?: boolean;
+  className?: string;
 }) {
-  if (!event.graphicUrl) {
-    return (
-      <div
-        className={className}
-        style={{
-          background:
-            "radial-gradient(circle at 35% 30%, rgba(139,61,255,0.45), transparent 55%), radial-gradient(circle at 70% 70%, rgba(233,30,140,0.28), transparent 50%), #0a0614",
-        }}
-      />
-    );
-  }
   return (
-    <SmartImage
-      src={event.graphicUrl}
-      alt=""
-      fill
-      sizes={sizes}
-      className={`${className} object-cover`}
-    />
+    <div className="absolute inset-0">
+      <EventArtwork event={event} compact={compact} className={className} />
+    </div>
   );
 }
 
@@ -243,21 +228,11 @@ export function EventsBrowse({ events }: { events: ClubEvent[] }) {
           className="relative mt-4 block overflow-hidden rounded-2xl"
         >
           <div className="relative aspect-[16/10] bg-[#140816] sm:aspect-[16/9]">
-            <EventPoster event={featured} className="absolute inset-0 h-full w-full" sizes="100vw" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+            <EventPoster event={featured} className="pt-10" />
             <EventActions event={featured} />
-            <div className="absolute right-4 bottom-4 left-4">
-              <p className="text-[11px] tracking-[0.22em] text-white/80 uppercase">
-                {t.events.nearest}
-              </p>
-              <h2 className="mt-1 font-[family-name:var(--font-display)] text-3xl tracking-wide text-white uppercase sm:text-4xl">
-                {featured.title}
-              </h2>
-              <p className="mt-1 flex items-center gap-2 text-sm text-white/90">
-                {weekdayTime(featured.date, featured.time, locale)}
-                <span aria-hidden>›</span>
-              </p>
-            </div>
+            <p className="absolute top-4 left-4 text-[11px] tracking-[0.22em] text-white/80 uppercase">
+              {t.events.nearest}
+            </p>
           </div>
         </Link>
       ) : (
@@ -278,8 +253,8 @@ export function EventsBrowse({ events }: { events: ClubEvent[] }) {
                 href={`/eventy/${event.slug}`}
                 className="group block"
               >
-                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#140816]">
-                  <EventPoster event={event} className="absolute inset-0 h-full w-full" sizes="50vw" />
+                <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#140816]">
+                  <EventPoster event={event} compact />
                   <EventActions event={event} />
                 </div>
                 <h3 className="mt-2 font-[family-name:var(--font-display)] text-base tracking-wide text-white uppercase sm:text-lg">
@@ -359,8 +334,8 @@ export function EventsBrowse({ events }: { events: ClubEvent[] }) {
             ) : (
               archive.map((event) => (
                 <Link key={event.slug} href={`/eventy/${event.slug}`} className="block">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-[#140816]">
-                    <EventPoster event={event} className="absolute inset-0 h-full w-full" sizes="50vw" />
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#140816]">
+                    <EventPoster event={event} compact />
                   </div>
                   <h3 className="mt-2 text-sm text-white">{event.title}</h3>
                 </Link>

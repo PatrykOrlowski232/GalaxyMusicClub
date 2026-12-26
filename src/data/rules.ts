@@ -75,12 +75,22 @@ export const rulesByLang: Record<RulesLang, RulesContent> = {
         ],
       },
       {
+        title: "Lobby i zamówienia z baru",
+        points: [
+          "Lobby to grupa gości na konkretną noc. Dołączenie wymaga konta i opłaty wskazanej przy lobby; opłata pokrywa udział w koszcie butelki.",
+          "Miejsce w lobby jest zajęte po skutecznej płatności. Przed płatnością miejsce może być czasowo zablokowane na czas checkoutu.",
+          "Zamówienie drinków do stolika jest dostępne w aplikacji, gdy gość ma aktywne lobby albo potwierdzoną rezerwację loży.",
+          "Zamówienie realizowane jest po płatności online. Kelner dostarcza je do wskazanego stolika.",
+        ],
+      },
+      {
         title: "Dane osobowe",
         points: [
           "Dane podane przy rejestracji konta i rezerwacjach przetwarzane są w celu realizacji usług klubu.",
           "Zapisanie się do newslettera jest jednoznaczne ze zgodą na otrzymywanie materiałów promocyjnych Galaxy Music Club (e-mail).",
           "Zgodę na newsletter możesz w każdej chwili wycofać w ustawieniach konta na stronie.",
-          "Szczegółowa polityka prywatności może zostać uzupełniona przez klub.",
+          "Przetwarzamy m.in. e-mail, dane biletu, rezerwacji, lobby i zamówień baru. Płatności obsługuje Stripe.",
+          "W sprawach danych osobowych: Instagram @galaxymusicclub lub recepcja klubu, Tkacka 9/10, Gdańsk.",
         ],
       },
     ],
@@ -144,12 +154,22 @@ export const rulesByLang: Record<RulesLang, RulesContent> = {
         ],
       },
       {
+        title: "Lobby and bar orders",
+        points: [
+          "A lobby is a guest group for a specific night. Joining requires an account and the fee shown for that lobby; the fee covers a share of the bottle.",
+          "A lobby seat is held after successful payment. Before payment the seat may be held during checkout.",
+          "Ordering drinks to a table is available in the app when the guest has an active lobby or a confirmed lounge reservation.",
+          "The order is fulfilled after online payment. A waiter brings it to the selected table.",
+        ],
+      },
+      {
         title: "Personal data",
         points: [
           "Data provided at registration and for reservations is processed to deliver club services.",
           "Signing up for the newsletter constitutes consent to receive Galaxy Music Club promotional materials by email.",
           "You may withdraw newsletter consent at any time in your account settings.",
-          "A detailed privacy policy may be provided by the club.",
+          "We process email, ticket, reservation, lobby and bar-order data. Payments are handled by Stripe.",
+          "For personal-data requests: Instagram @galaxymusicclub or club reception, Tkacka 9/10, Gdańsk.",
         ],
       },
     ],
@@ -213,12 +233,22 @@ export const rulesByLang: Record<RulesLang, RulesContent> = {
         ],
       },
       {
+        title: "Lobby y pedidos de barra",
+        points: [
+          "Un lobby es un grupo para una noche concreta. Unirse requiere cuenta y la tarifa indicada; cubre una parte de la botella.",
+          "La plaza se ocupa tras el pago correcto. Antes del pago puede quedar retenida durante el checkout.",
+          "Pedir bebidas a la mesa está disponible en la app si tienes un lobby activo o una reserva de lounge confirmada.",
+          "El pedido se realiza tras el pago online. El camarero lo lleva a la mesa indicada.",
+        ],
+      },
+      {
         title: "Datos personales",
         points: [
           "Los datos facilitados en el registro y las reservas se tratan para prestar los servicios del club.",
           "Suscribirse al newsletter equivale al consentimiento para recibir materiales promocionales de Galaxy Music Club por correo electrónico.",
           "Puedes retirar el consentimiento del newsletter en cualquier momento en la configuración de tu cuenta.",
-          "La política de privacidad detallada puede ser completada por el club.",
+          "Tratamos email, entradas, reservas, lobby y pedidos de barra. Los pagos los gestiona Stripe.",
+          "Para datos personales: Instagram @galaxymusicclub o recepción, Tkacka 9/10, Gdańsk.",
         ],
       },
     ],
@@ -238,7 +268,7 @@ export const siteRulesByLang: Record<RulesLang, RulesContent> = {
         title: "Postanowienia ogólne",
         points: [
           "Administratorem Serwisu jest Galaxy Music Club z siedzibą przy ul. Tkacka 9/10 w Gdańsku.",
-          "Serwis służy do prezentacji eventów, sprzedaży biletów, rezerwacji lóż, zapytań o wynajem sali, programu promotorskiego oraz kont użytkownika.",
+          "Serwis służy do prezentacji eventów, sprzedaży biletów, rezerwacji lóż, lobby, zamówień z baru, zapytań o wynajem sali, programu promotorskiego oraz kont użytkownika.",
           "Treści na stronie mają charakter informacyjny; ostateczne warunki wstępu, dress code i limity pojemności ustala klub na miejscu.",
         ],
       },
@@ -280,6 +310,25 @@ export const siteRulesByLang: Record<RulesLang, RulesContent> = {
         ],
       },
       {
+        title: "Lobby",
+        points: [
+          "Galaxy Lobby ma cztery rodzaje spotkań: Social, Party, Blind Date i International.",
+          "Pakiet obejmuje wspólną butelkę, darmowe wejście, stolik grupy i opiekę Galaxy Host.",
+          "Dołączenie wymaga konta 18+ i płatności online udziału w koszcie butelki.",
+          "Rezygnacja do 24 godzin przed startem daje zwrot. Później miejsce można zwolnić bez zwrotu.",
+          "Klub anuluje spotkanie i zwraca opłaty, gdy grupa nie może się odbyć.",
+          "Nieopłacone miejsce może zostać zwolnione po przerwaniu płatności.",
+        ],
+      },
+      {
+        title: "Zamówienia z baru",
+        points: [
+          "Zamówienie do stolika składasz w aplikacji Galaxy, gdy masz aktywne lobby albo potwierdzoną rezerwację.",
+          "Zamówienie wymaga płatności online. Po płatności obsługa dostarcza je do wskazanego stolika.",
+          "Publiczna strona baru pokazuje menu; samo zamówienie odbywa się w aplikacji.",
+        ],
+      },
+      {
         title: "Wynajem sali i imprezy specjalne",
         points: [
           "Formularz wynajmu sali to zapytanie ofertowe — nie stanowi automatycznej rezerwacji ani umowy najmu.",
@@ -309,7 +358,8 @@ export const siteRulesByLang: Record<RulesLang, RulesContent> = {
           "Dane podane w Serwisie (m.in. e-mail, dane rezerwacji, zapytania o wynajem) przetwarzane są w celu realizacji usług, rozliczeń i kontaktu.",
           "Sesja użytkownika utrzymywana jest za pomocą pliku cookie / tokenu sesyjnego niezbędnego do logowania.",
           "Operator płatności (Stripe) może przetwarzać dane niezbędne do realizacji transakcji zgodnie z własną polityką prywatności.",
-          "Szczegółowa polityka prywatności może zostać uzupełniona przez klub; w razie pytań — kontakt przez Instagram @galaxymusicclub.",
+          "Przetwarzamy dane konta, biletów, rezerwacji, lobby, zamówień baru i zapytań o wynajem w celu realizacji usług.",
+          "W sprawach danych osobowych: Instagram @galaxymusicclub lub recepcja, Tkacka 9/10, Gdańsk.",
         ],
       },
       {
@@ -342,7 +392,7 @@ export const siteRulesByLang: Record<RulesLang, RulesContent> = {
         title: "General",
         points: [
           "The Service is operated by Galaxy Music Club at Tkacka 9/10, Gdańsk.",
-          "The Service presents events, ticket sales, lounge bookings, venue-hire enquiries, the promoter programme and user accounts.",
+          "The Service presents events, ticket sales, lounge bookings, lobbies, bar orders, venue-hire enquiries, the promoter programme and user accounts.",
           "Website content is informational; final entry rules, dress code and capacity limits are set by the club on site.",
         ],
       },
@@ -384,6 +434,22 @@ export const siteRulesByLang: Record<RulesLang, RulesContent> = {
         ],
       },
       {
+        title: "Lobby",
+        points: [
+          "Joining a lobby requires an account and online payment of the amount shown for that group.",
+          "The fee is a share of the bottle cost. After payment the guest takes a seat in the lobby.",
+          "An unpaid seat may be released if payment is cancelled.",
+        ],
+      },
+      {
+        title: "Bar orders",
+        points: [
+          "Order to your table in the Galaxy app when you have an active lobby or a confirmed reservation.",
+          "The order requires online payment. After payment staff deliver it to the selected table.",
+          "The public bar page shows the menu; ordering happens in the app.",
+        ],
+      },
+      {
         title: "Venue hire and special events",
         points: [
           "The venue-hire form is an enquiry only — not an automatic booking or hire contract.",
@@ -413,7 +479,8 @@ export const siteRulesByLang: Record<RulesLang, RulesContent> = {
           "Data submitted on the Service (email, bookings, venue enquiries, etc.) is processed to deliver services, settlements and contact.",
           "Sessions use a cookie / session token required for login.",
           "Stripe may process payment data under its own privacy policy.",
-          "A fuller privacy policy may be published by the club; questions: Instagram @galaxymusicclub.",
+          "We process account, ticket, reservation, lobby, bar-order and venue-hire data to deliver the services.",
+          "For personal-data requests: Instagram @galaxymusicclub or reception, Tkacka 9/10, Gdańsk.",
         ],
       },
       {
@@ -446,7 +513,7 @@ export const siteRulesByLang: Record<RulesLang, RulesContent> = {
         title: "Disposiciones generales",
         points: [
           "El Servicio lo opera Galaxy Music Club en Tkacka 9/10, Gdańsk.",
-          "El Servicio presenta eventos, venta de entradas, reservas de lounges, consultas de alquiler, el programa de promotores y cuentas de usuario.",
+          "El Servicio presenta eventos, venta de entradas, reservas de lounges, lobbies, pedidos de barra, consultas de alquiler, el programa de promotores y cuentas de usuario.",
           "El contenido es informativo; las normas finales de acceso, dress code y aforo las fija el club en el local.",
         ],
       },
@@ -488,6 +555,22 @@ export const siteRulesByLang: Record<RulesLang, RulesContent> = {
         ],
       },
       {
+        title: "Lobby",
+        points: [
+          "Unirse a un lobby requiere cuenta y el pago online del importe indicado para ese grupo.",
+          "La tarifa es una parte del coste de la botella. Tras el pago el invitado ocupa plaza en el lobby.",
+          "Una plaza no pagada puede liberarse si se cancela el pago.",
+        ],
+      },
+      {
+        title: "Pedidos de barra",
+        points: [
+          "Pide a la mesa en la app Galaxy si tienes un lobby activo o una reserva confirmada.",
+          "El pedido requiere pago online. Tras el pago el personal lo lleva a la mesa indicada.",
+          "La página pública de la barra muestra el menú; el pedido se hace en la app.",
+        ],
+      },
+      {
         title: "Alquiler y eventos especiales",
         points: [
           "El formulario de alquiler es solo una consulta — no es una reserva automática ni un contrato de alquiler.",
@@ -517,7 +600,8 @@ export const siteRulesByLang: Record<RulesLang, RulesContent> = {
           "Los datos facilitados en el Servicio (email, reservas, consultas de alquiler, etc.) se tratan para prestar servicios, liquidaciones y contacto.",
           "La sesión usa una cookie / token necesario para el inicio de sesión.",
           "Stripe puede tratar datos de pago según su propia política de privacidad.",
-          "Una política de privacidad más detallada puede publicarse por el club; consultas: Instagram @galaxymusicclub.",
+          "Tratamos datos de cuenta, entradas, reservas, lobby, pedidos de barra y consultas de alquiler para prestar los servicios.",
+          "Para datos personales: Instagram @galaxymusicclub o recepción, Tkacka 9/10, Gdańsk.",
         ],
       },
       {

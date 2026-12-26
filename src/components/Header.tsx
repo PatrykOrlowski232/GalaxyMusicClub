@@ -7,7 +7,7 @@ import { useLocale } from "@/hooks/useLocale";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { navHrefs, type NavKey } from "@/data/ui-strings";
 
-const navOrder: NavKey[] = ["news", "venue", "bar", "rules"];
+const navOrder: NavKey[] = ["news", "venue", "bar", "lobby", "app", "account", "rules"];
 
 export function Header() {
   const pathname = usePathname();

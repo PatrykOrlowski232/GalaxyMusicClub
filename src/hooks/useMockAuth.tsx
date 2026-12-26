@@ -25,6 +25,7 @@ type AuthContextValue = {
     email: string,
     password: string,
     newsletter?: boolean,
+    ageConfirmed?: boolean,
   ) => Promise<{ ok: true } | { ok: false; error: string }>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -79,12 +80,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(
-    async (email: string, password: string, newsletter = false) => {
+    async (email: string, password: string, newsletter = false, ageConfirmed = false) => {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ email, password, newsletter }),
+        body: JSON.stringify({ email, password, newsletter, ageConfirmed }),
       });
       if (!res.ok) return { ok: false as const, error: await parseError(res) };
       const data = (await res.json()) as { user: AuthUser };

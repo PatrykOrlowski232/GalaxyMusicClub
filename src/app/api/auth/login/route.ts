@@ -42,6 +42,12 @@ export async function POST(request: Request) {
     if (!user) {
       return jsonError("Nieprawidłowy e-mail lub hasło.", 401);
     }
+    if (user.deletedAt) {
+      return jsonError("To konto zostało usunięte.", 401);
+    }
+    if (user.blockedAt) {
+      return jsonError("To konto jest zablokowane.", 403);
+    }
     if (!user.password) {
       return jsonError(
         "To konto używa logowania Google. Kliknij „Kontynuuj z Google”.",

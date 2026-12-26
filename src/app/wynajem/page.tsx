@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ClubFloorMap } from "@/components/ClubFloorMap";
-import { VenuePageTitle } from "@/components/PageTitle";
+import { VenueHeaderVideo } from "@/components/VenueHeaderVideo";
+import { VenueHireSection } from "@/components/VenueHireSection";
 
 export const metadata: Metadata = {
   title: "Klub",
@@ -11,23 +12,11 @@ export const metadata: Metadata = {
 
 export default function VenueRentalPage() {
   return (
-    <div className="galaxy-bg min-h-dvh px-4 pb-24 pt-20 sm:px-6">
-      <div className="mx-auto max-w-4xl">
-        <VenuePageTitle />
-
-        <section
-          className="flex min-h-[420px] flex-col items-center justify-center border border-dashed border-white/20 bg-black/30 px-6 text-center"
-          aria-label="Wirtualny spacer"
-        >
-          <p className="text-xs tracking-[0.3em] text-galaxy-pink uppercase">
-            Wirtualny spacer
-          </p>
-          <p className="mt-3 max-w-md text-sm text-galaxy-muted">
-            Miejsce na wirtualny spacer po klubie.
-          </p>
-        </section>
-
+    <div className="galaxy-bg min-h-dvh pb-24 pt-16">
+      <VenueHeaderVideo />
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
         <ClubFloorMap />
+        <VenueHireSection />
       </div>
     </div>
   );

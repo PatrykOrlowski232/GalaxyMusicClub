@@ -9,19 +9,26 @@ import { Footer } from "@/components/Footer";
 import { AgeGate } from "@/components/AgeGate";
 import { PageReadyGate } from "@/components/PageReadyGate";
 import { PageViewTracker } from "@/components/PageViewTracker";
+import { PwaInstallBanner } from "@/components/PwaInstallBanner";
+import { PwaRegister } from "@/components/PwaRegister";
+import { isGalaxyAppPath } from "@/lib/pwa";
 
 function AppChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const campusOnly = pathname === "/wsb" || pathname === "/asp";
+  const appOnly = isGalaxyAppPath(pathname);
+  const hideSiteChrome = campusOnly || appOnly;
 
   return (
     <>
       <AgeGate />
+      <PwaRegister />
       <div className="flex min-h-dvh flex-col">
-        {campusOnly ? null : <Header />}
+        {hideSiteChrome ? null : <Header />}
         <main className="flex-1">{children}</main>
-        {campusOnly ? null : <Footer />}
+        {hideSiteChrome ? null : <Footer />}
       </div>
+      {hideSiteChrome ? null : <PwaInstallBanner />}
     </>
   );
 }

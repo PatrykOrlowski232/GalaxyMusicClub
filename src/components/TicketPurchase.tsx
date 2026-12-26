@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/hooks/useMockAuth";
+import { useLocale } from "@/hooks/useLocale";
 import { PROMOTER_REF_STORAGE_KEY } from "@/lib/promoter";
 
 export type PurchaseLevel = {
@@ -21,6 +22,7 @@ export function TicketPurchase({
   soldOut?: boolean;
 }) {
   const { user } = useAuth();
+  const { t } = useLocale();
   const searchParams = useSearchParams();
   const available = levels.filter((l) => l.quantity === null || l.quantity > 0);
   const [levelId, setLevelId] = useState(String(available[0]?.id ?? ""));
@@ -51,7 +53,7 @@ export function TicketPurchase({
   if (soldOut || available.length === 0) {
     return (
       <span className="border border-white/15 px-6 py-3 text-sm tracking-wider text-galaxy-muted">
-        Wyprzedane
+        {t.eventPage.soldOut}
       </span>
     );
   }
@@ -59,7 +61,7 @@ export function TicketPurchase({
   async function buy() {
     setError(null);
     if (!user) {
-      setError("Zaloguj się, aby kupić bilet.");
+      setError(t.eventPage.loginRequired);
       return;
     }
     setLoading(true);
@@ -76,16 +78,16 @@ export function TicketPurchase({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Nie udało się rozpocząć płatności.");
+        setError(data.error ?? t.eventPage.checkoutError);
         return;
       }
       if (data.url) {
         window.location.href = data.url;
         return;
       }
-      setError("Brak URL płatności.");
+      setError(t.eventPage.noCheckoutUrl);
     } catch {
-      setError("Błąd połączenia z checkout.");
+      setError(t.eventPage.checkoutConnError);
     } finally {
       setLoading(false);
     }
@@ -93,12 +95,12 @@ export function TicketPurchase({
 
   return (
     <div className="w-full max-w-md space-y-4 border border-white/10 p-5">
-      <p className="text-xs tracking-[0.25em] text-galaxy-pink uppercase">
-        Stripe Checkout
+      <p className="text-xs tracking-[0.25em] text-galaxy-events uppercase">
+        {t.eventPage.paymentOnline}
       </p>
 
       <label className="flex flex-col gap-2 text-sm">
-        <span className="text-galaxy-muted">Oferta</span>
+        <span className="text-galaxy-muted">{t.eventPage.offer}</span>
         <select
           value={levelId}
           onChange={(e) => setLevelId(e.target.value)}
@@ -107,14 +109,14 @@ export function TicketPurchase({
           {available.map((level) => (
             <option key={level.id} value={level.id}>
               {level.ticketType} · {level.price} zł
-              {level.quantity != null ? ` · ${level.quantity} szt.` : ""}
+              {level.quantity != null ? ` · ${level.quantity} ${t.eventPage.pieces}` : ""}
             </option>
           ))}
         </select>
       </label>
 
       <label className="flex flex-col gap-2 text-sm">
-        <span className="text-galaxy-muted">Ilość</span>
+        <span className="text-galaxy-muted">{t.eventPage.quantity}</span>
         <input
           type="number"
           min={1}
@@ -126,29 +128,29 @@ export function TicketPurchase({
       </label>
 
       <label className="flex flex-col gap-2 text-sm">
-        <span className="text-galaxy-muted">Kod promotora</span>
+        <span className="text-galaxy-muted">{t.eventPage.promoterCode}</span>
         <input
           value={promoterCode}
           onChange={(e) => setPromoterCode(e.target.value.toUpperCase())}
-          placeholder="12-znakowy kod"
+          placeholder={t.eventPage.promoterPlaceholder}
           maxLength={12}
           autoComplete="off"
           className="border border-white/15 bg-black/40 px-4 py-3 text-white outline-none focus:border-galaxy-magenta"
         />
         {promoterCode ? (
           <span className="text-xs text-galaxy-pink">
-            Sprzedaż przypisana do: {promoterCode}
+            {t.eventPage.promoterAssigned(promoterCode)}
           </span>
         ) : null}
       </label>
 
       {!user ? (
         <p className="text-sm text-galaxy-muted">
-          Musisz być{" "}
+          {t.eventPage.loginToBuyBefore}{" "}
           <Link href="/konto" className="text-galaxy-pink hover:underline">
-            zalogowany
+            {t.eventPage.loginLink}
           </Link>
-          , żeby kupić bilet.
+          {t.eventPage.loginToBuyAfter}
         </p>
       ) : null}
 
@@ -160,7 +162,7 @@ export function TicketPurchase({
         onClick={() => void buy()}
         className="galaxy-glow w-full bg-white px-6 py-3 text-sm font-semibold tracking-wider text-black transition hover:bg-galaxy-pink disabled:opacity-50"
       >
-        {loading ? "Przekierowanie…" : "Kup bilet"}
+        {loading ? t.eventPage.redirecting : t.eventPage.buy}
       </button>
     </div>
   );

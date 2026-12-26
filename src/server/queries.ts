@@ -227,6 +227,9 @@ async function hydrateEvent(event: typeof events.$inferSelect): Promise<ApiEvent
     lineup: [...new Set(f.lineup)],
   }));
 
+  const clubLevels = await db.select({ id: levels.id }).from(levels);
+  const clubLevelCount = clubLevels.length;
+
   const levelsRows = await db
     .select({
       id: eventTicketLevels.id,
@@ -267,7 +270,7 @@ async function hydrateEvent(event: typeof events.$inferSelect): Promise<ApiEvent
     artists: [...artistsMap.values()],
     musicType: floors[0]?.musicType ?? partyRows[0]?.musicType ?? null,
     floors,
-    floorsCount: floors.length,
+    floorsCount: Math.max(floors.length, clubLevelCount),
     ticketLevels,
     status: deriveStatus(ticketLevels),
   };

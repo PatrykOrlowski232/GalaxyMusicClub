@@ -5,9 +5,9 @@ import { PromotionsList } from "@/components/PromotionsList";
 import { fetchClubEvents } from "@/lib/events";
 
 export const metadata: Metadata = {
-  title: "Aktualności",
+  title: "Wydarzenia",
   description:
-    "Aktualności Galaxy Music Club Gdańsk — eventy, promocje i ogłoszenia z klubu.",
+    "Wydarzenia Galaxy Music Club Gdańsk — eventy, promocje i ogłoszenia z klubu.",
   alternates: { canonical: "/aktualnosci" },
 };
 

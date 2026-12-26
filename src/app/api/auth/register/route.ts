@@ -16,6 +16,7 @@ const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8, "Hasło min. 8 znaków."),
   newsletter: z.boolean().optional().default(false),
+  ageConfirmed: z.boolean().optional().default(false),
 });
 
 export async function POST(request: Request) {
@@ -35,11 +36,16 @@ export async function POST(request: Request) {
     const existing = await getUserByEmail(email);
     if (existing) return jsonError("Konto z tym e-mailem już istnieje.", 409);
 
+    if (!body.ageConfirmed) {
+      return jsonError("Potwierdź, że masz ukończone 18 lat.", 400);
+    }
+
     const passwordHash = await hashPassword(body.password);
     const result = await db.insert(users).values({
       email,
       password: passwordHash,
       isNewsletterMember: body.newsletter ?? false,
+      ageConfirmed: true,
     });
 
     const userId = Number(result[0].insertId);

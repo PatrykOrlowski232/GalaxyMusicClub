@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useMockAuth";
+import { useLocale } from "@/hooks/useLocale";
 import { formatPln, LOUNGE_DEPOSIT_RATE } from "@/lib/lounges";
 import { formatEventDateTimePl } from "@/lib/datetime";
 import {
@@ -50,6 +51,7 @@ export function LoungeBookingForm({
 } = {}) {
   const locked = !!presetEvent;
   const { user } = useAuth();
+  const { t } = useLocale();
   const [step, setStep] = useState<1 | 2>(locked ? 2 : 1);
   const [events, setEvents] = useState<EventOption[]>(
     presetEvent
@@ -193,26 +195,28 @@ export function LoungeBookingForm({
         </div>
       ) : null}
 
-      <div className="space-y-2 text-sm text-galaxy-muted">
-        <p>
-          Rezerwacja wymaga wpłaty zaliczki{" "}
-          <span className="text-white">{Math.round(LOUNGE_DEPOSIT_RATE * 100)}%</span> ceny
-          loży (Stripe).
-        </p>
-        <p>
-          Loża obejmuje <span className="text-white">darmowe wejście</span> dla gości loży.
-          Cała kwota loży to saldo do wykorzystania <span className="text-white">na barze</span>{" "}
-          w trakcie eventu.
-        </p>
-      </div>
+      {compact ? null : (
+        <div className="space-y-2 text-sm text-galaxy-muted">
+          <p>
+            {t.eventPage.loungeDepositBefore}{" "}
+            <span className="text-white">{Math.round(LOUNGE_DEPOSIT_RATE * 100)}%</span>{" "}
+            {t.eventPage.loungeDepositAfter}
+          </p>
+          <p>
+            {t.eventPage.loungePerkBefore}{" "}
+            <span className="text-white">{t.eventPage.loungePerkMid}</span>{" "}
+            {t.eventPage.loungePerkAfter}
+          </p>
+        </div>
+      )}
 
       {!user ? (
         <p className="text-sm text-galaxy-muted">
-          Musisz być{" "}
+          {t.eventPage.loginToReserveBefore}{" "}
           <Link href="/konto" className="text-galaxy-pink hover:underline">
-            zalogowany
+            {t.eventPage.loginLink}
           </Link>
-          , żeby dokończyć rezerwację.
+          {t.eventPage.loginToReserveAfter}
         </p>
       ) : null}
 
@@ -275,9 +279,9 @@ export function LoungeBookingForm({
           ) : null}
 
           {loadingLounges ? (
-            <p className="text-sm text-galaxy-muted">Ładowanie dostępności…</p>
+            <p className="text-sm text-galaxy-muted">{t.eventPage.loadingAvailability}</p>
           ) : lounges.length === 0 ? (
-            <p className="text-sm text-galaxy-muted">Brak lóż w bazie.</p>
+            <p className="text-sm text-galaxy-muted">{t.eventPage.noLounges}</p>
           ) : (
             <div className="space-y-4">
               <LoungeFloorPlan
@@ -321,7 +325,7 @@ export function LoungeBookingForm({
                               lounge.available ? "text-galaxy-pink" : "text-galaxy-muted"
                             }`}
                           >
-                            {lounge.available ? "Wolna" : "Zajęta"}
+                            {lounge.available ? t.eventPage.free : t.eventPage.taken}
                           </p>
                         </button>
                       );
@@ -334,27 +338,27 @@ export function LoungeBookingForm({
           {selected ? (
             <p className="text-sm text-galaxy-muted">
               {loungeMapCode(selected.name) === "VIP"
-                ? "Wybrana strefa VIP:"
+                ? t.eventPage.selectedVip
                 : loungeMapCode(selected.name)?.startsWith("S")
-                  ? "Wybrany stolik:"
-                  : "Wybrana loża:"}{" "}
+                  ? t.eventPage.selectedTable
+                  : t.eventPage.selectedLounge}{" "}
               <span className="text-white">
                 {selected.name} · {selected.levelName}
               </span>
               {" · "}
-              {formatPln(selected.price)}. Do zapłaty teraz:{" "}
+              {formatPln(selected.price)}. {t.eventPage.dueNow}{" "}
               <span className="text-white">{formatPln(selected.depositAmount)}</span>
-              . Cała kwota = saldo na barze + darmowe wejście.
+              . {t.eventPage.loungeBalance}
             </p>
           ) : lounges.length > 0 && !loadingLounges ? (
             <p className="text-sm text-galaxy-muted">
-              Wybierz wolną lożę, stolik albo VIP na planie.
+              {t.eventPage.pickOnMap}
             </p>
           ) : null}
 
           {lounges.every((l) => !l.available) && lounges.length > 0 ? (
             <p className="text-sm text-galaxy-muted">
-              Wszystkie loże na ten event są już zarezerwowane.
+              {t.eventPage.allReserved}
             </p>
           ) : null}
 
@@ -367,10 +371,10 @@ export function LoungeBookingForm({
             className="galaxy-glow bg-white px-6 py-3 text-sm font-semibold tracking-wider text-black transition hover:bg-galaxy-pink disabled:opacity-60"
           >
             {submitting
-              ? "Przekierowuję do płatności…"
+              ? t.eventPage.redirectPay
               : selected
-                ? `Zapłać zaliczkę ${formatPln(selected.depositAmount)}`
-                : "Zapłać zaliczkę i zarezerwuj"}
+                ? t.eventPage.payDepositAmount(formatPln(selected.depositAmount))
+                : t.eventPage.payDeposit}
           </button>
         </div>
       ) : null}
