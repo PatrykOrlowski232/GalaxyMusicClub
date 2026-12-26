@@ -47,3 +47,7 @@ INSERT IGNORE INTO `transaction_types` (`id`, `name`) VALUES
   (4, 'Refund'),
   (5, 'Adjustment'),
   (6, 'LoungeDeposit');
+
+INSERT IGNORE INTO `levels` (`id`, `name`) VALUES
+  (2, 'Piętro 1'),
+  (3, 'Piętro 2');

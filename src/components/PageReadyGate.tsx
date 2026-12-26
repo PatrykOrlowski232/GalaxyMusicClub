@@ -52,7 +52,13 @@ async function waitForPageReady() {
   await nextFrame();
 
   const images = Array.from(document.images);
-  const videos = Array.from(document.querySelectorAll("video"));
+  const videos = Array.from(document.querySelectorAll("video")).filter((video) =>
+    Boolean(
+      video.currentSrc ||
+        video.getAttribute("src") ||
+        video.querySelector("source")?.getAttribute("src"),
+    ),
+  );
   await Promise.all([
     ...images.map(waitForImage),
     ...videos.map(waitForVideo),

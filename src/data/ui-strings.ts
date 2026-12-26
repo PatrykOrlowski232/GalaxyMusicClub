@@ -94,6 +94,12 @@ export const uiStrings: Record<
       noEventsMonth: string;
       archiveBadge: string;
       details: string;
+      nearest: string;
+      upcomingHeading: string;
+      calendarHeading: string;
+      share: string;
+      save: string;
+      saved: string;
     };
     news: {
       eyebrow: string;
@@ -119,6 +125,24 @@ export const uiStrings: Record<
       birthday: string;
       videoLabel: string;
       menuAlt: string;
+      menuTitle: string;
+      drinks: string;
+      beer: string;
+      shots: string;
+      soft: string;
+      bottles: string;
+      share: string;
+      save: string;
+      saved: string;
+    };
+    campus: {
+      title: string;
+      body: string;
+      ready: string;
+      scan: string;
+      scanning: string;
+      cameraError: string;
+      unknownCode: string;
     };
   }
 > = {
@@ -253,6 +277,12 @@ export const uiStrings: Record<
       noEventsMonth: "Brak eventów",
       archiveBadge: "Archiwum",
       details: "Szczegóły",
+      nearest: "Najbliższe wydarzenie",
+      upcomingHeading: "Nadchodzące wydarzenia",
+      calendarHeading: "Kalendarz wydarzeń",
+      share: "Udostępnij",
+      save: "Zapisz",
+      saved: "Zapisane",
     },
     news: {
       eyebrow: "News",
@@ -282,6 +312,24 @@ export const uiStrings: Record<
         "W dniu urodzin — drink powitalny po zgłoszeniu w recepcji i okazaniu dokumentu.",
       videoLabel: "Film z baru Galaxy Music Club",
       menuAlt: "Menu baru Galaxy Music Club",
+      menuTitle: "Menu",
+      drinks: "Drinki",
+      beer: "Piwa",
+      shots: "Shoty",
+      soft: "Napoje",
+      bottles: "Butelki",
+      share: "Udostępnij",
+      save: "Zapisz",
+      saved: "Zapisane",
+    },
+    campus: {
+      title: "Zeskanuj plakat",
+      body: "Jedyna dostępna opcja to zeskanowanie plakatu z kodem na uczelni.",
+      ready: "Plakat z kodem ustaw w kadrze.",
+      scan: "Skanuj plakat",
+      scanning: "Skanowanie…",
+      cameraError: "Nie udało się uruchomić aparatu.",
+      unknownCode: "Ten kod nie pochodzi z plakatu Galaxy.",
     },
   },
   en: {
@@ -415,6 +463,12 @@ export const uiStrings: Record<
       noEventsMonth: "No events",
       archiveBadge: "Archive",
       details: "Details",
+      nearest: "Next event",
+      upcomingHeading: "Upcoming events",
+      calendarHeading: "Event calendar",
+      share: "Share",
+      save: "Save",
+      saved: "Saved",
     },
     news: {
       eyebrow: "News",
@@ -443,6 +497,24 @@ export const uiStrings: Record<
         "On your birthday — a welcome drink after checking in at reception with ID.",
       videoLabel: "Galaxy Music Club bar video",
       menuAlt: "Galaxy Music Club bar menu",
+      menuTitle: "Menu",
+      drinks: "Drinks",
+      beer: "Beer",
+      shots: "Shots",
+      soft: "Soft drinks",
+      bottles: "Bottles",
+      share: "Share",
+      save: "Save",
+      saved: "Saved",
+    },
+    campus: {
+      title: "Scan the poster",
+      body: "The only option here is scanning the poster with the university code.",
+      ready: "Place the poster code in the frame.",
+      scan: "Scan poster",
+      scanning: "Scanning…",
+      cameraError: "Could not start the camera.",
+      unknownCode: "This code is not from a Galaxy poster.",
     },
   },
   es: {
@@ -576,6 +648,12 @@ export const uiStrings: Record<
       noEventsMonth: "Sin eventos",
       archiveBadge: "Archivo",
       details: "Detalles",
+      nearest: "Próximo evento",
+      upcomingHeading: "Próximos eventos",
+      calendarHeading: "Calendario de eventos",
+      share: "Compartir",
+      save: "Guardar",
+      saved: "Guardado",
     },
     news: {
       eyebrow: "News",
@@ -605,6 +683,24 @@ export const uiStrings: Record<
         "El día de tu cumpleaños — un cóctel de bienvenida tras registrarte en recepción con documento.",
       videoLabel: "Vídeo de la barra de Galaxy Music Club",
       menuAlt: "Menú de la barra de Galaxy Music Club",
+      menuTitle: "Menú",
+      drinks: "Cócteles",
+      beer: "Cervezas",
+      shots: "Shots",
+      soft: "Refrescos",
+      bottles: "Botellas",
+      share: "Compartir",
+      save: "Guardar",
+      saved: "Guardado",
+    },
+    campus: {
+      title: "Escanea el cartel",
+      body: "La única opción aquí es escanear el cartel con el código de la universidad.",
+      ready: "Coloca el código del cartel en el encuadre.",
+      scan: "Escanear cartel",
+      scanning: "Escaneando…",
+      cameraError: "No se pudo iniciar la cámara.",
+      unknownCode: "Este código no pertenece a un cartel de Galaxy.",
     },
   },
 };

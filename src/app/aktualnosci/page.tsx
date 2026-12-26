@@ -19,11 +19,9 @@ export default async function NewsPage() {
   return (
     <div className="galaxy-bg min-h-dvh pb-24 pt-16">
       <NewsHeaderVideo />
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <EventsBrowse events={events} />
         <PromotionsList />
-        <section className="mt-16">
-          <EventsBrowse events={events} />
-        </section>
       </div>
     </div>
   );

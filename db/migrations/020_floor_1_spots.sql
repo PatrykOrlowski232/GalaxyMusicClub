@@ -1,4 +1,4 @@
--- Piętro 1: loże L1–L4, stoliki S1–S4 i strefa VIP.
+-- Piętro 1: loże L1–L4, stoliki S1–S4 i strefa VIP. Piętro 1 = level_id 2.
 INSERT INTO lounges (level_id, name, price)
 SELECT 2, 'P1 L1', 2500.00
 WHERE NOT EXISTS (SELECT 1 FROM lounges WHERE name = 'P1 L1');
